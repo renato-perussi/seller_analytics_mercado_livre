@@ -74,8 +74,8 @@ class DashboardKPIs(BaseModel):
     """Executive KPI metrics for the filtered sales dataset."""
 
     net_revenue: float
-    gross_revenue: float
-    gross_product_revenue_all: float
+    gross_revenue_realized: float
+    gross_revenue_all: float
     shipping_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -103,7 +103,7 @@ class TimeSeriesPoint(BaseModel):
 
     period: str
     label: str
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -133,11 +133,11 @@ class SkuRankingItem(BaseModel):
     listing_id: str
     title: str
     flavor: str
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -153,11 +153,11 @@ class ListingRankingItem(BaseModel):
     title: str
     sku_count: int
     skus: list[str]
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -170,13 +170,13 @@ class StateBreakdownItem(BaseModel):
 
     state: str
     state_code: str
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
-    share_pct: float
+    share_revenue_pct: float
     avg_delivery_days: float
     avg_dispatch_days: float
     avg_shipping_fee: float
@@ -187,11 +187,11 @@ class AdsBreakdownItem(BaseModel):
 
     segment: str
     is_ad_sale: bool
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -208,7 +208,7 @@ class StatusBreakdownItem(BaseModel):
     status: str
     orders: int
     units: int
-    gross_product_revenue: float
+    gross_revenue_all: float
     net_revenue: float
     share_orders_pct: float
 
@@ -218,7 +218,6 @@ class DashboardResponse(BaseModel):
 
     kpis: DashboardKPIs
     time_series: list[TimeSeriesPoint]
-    weekly_time_series: list[TimeSeriesPoint]
     financial_breakdown: list[FinancialBreakdownStep]
     sku_ranking: list[SkuRankingItem]
     listing_ranking: list[ListingRankingItem]
@@ -250,7 +249,6 @@ class OrderRecord(BaseModel):
     cancellation_amount: float
     cancellation_deduction: float
     net_revenue: float
-    total_brl: float
     is_ad_sale: bool
     sku: str
     listing_id: str
@@ -279,7 +277,6 @@ class OrdersResponse(BaseModel):
 
     items: list[OrderRecord]
     total: int
-    total_count: int
     page: int
     page_size: int
     total_pages: int

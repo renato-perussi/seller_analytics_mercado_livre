@@ -9,7 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { Layers, Package, Tag } from 'lucide-react';
+import { SegmentedControl } from '../SegmentedControl';
 import type { ListingRankingItem, SkuRankingItem } from '../../types/dashboard';
 import {
   formatCompactCurrencyBRL,
@@ -25,7 +27,6 @@ interface ProductRankingPanelProps {
   selectedListingId: string;
   onSelectSku: (sku: string) => void;
   onSelectListingId: (listingId: string) => void;
-  isDark: boolean;
 }
 
 type RankingMode = 'sku' | 'listing';
@@ -37,9 +38,9 @@ interface ChartRow {
   listingId: string;
   flavorOrSkus: string;
   net_revenue: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   units: number;
-  orders: number;
+  realized_orders: number;
   net_margin_pct: number;
   share_revenue_pct: number;
 }
@@ -54,48 +55,48 @@ const ProductTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
   const item = payload[0].payload;
 
   return (
-    <div className="max-w-xs rounded-xl border border-slate-200 bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
-      <p className="font-mono font-bold text-ml-blue dark:text-blue-400">
+    <div className="max-w-xs rounded border border-[#E0E0E0] bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm">
+      <p className="font-mono font-bold text-ml-blue">
         {item.id}
       </p>
-      <p className="mt-0.5 line-clamp-2 font-medium text-slate-800 dark:text-slate-200">
+      <p className="mt-0.5 line-clamp-2 font-medium text-[#333]">
         {item.subtitle}
       </p>
-      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+      <p className="mt-0.5 text-[11px] text-[#666]">
         {item.flavorOrSkus} • Anúncio: {item.listingId}
       </p>
 
-      <div className="mt-2 space-y-1 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+      <div className="mt-2 space-y-1 border-t border-[#F5F5F5] pt-1.5">
         <div className="flex justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Receita Líquida:
           </span>
-          <span className="font-bold text-emerald-700 dark:text-emerald-400">
+          <span className="font-bold text-[#00A650]">
             {formatCurrencyBRL(item.net_revenue)} ({formatPercentBR(item.share_revenue_pct)})
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Faturamento Bruto:
           </span>
-          <span className="font-semibold text-slate-900 dark:text-white">
-            {formatCurrencyBRL(item.gross_revenue)}
+          <span className="font-semibold text-[#333]">
+            {formatCurrencyBRL(item.gross_revenue_realized)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Margem Líquida:
           </span>
-          <span className="font-semibold text-slate-900 dark:text-white">
+          <span className="font-semibold text-[#333]">
             {formatPercentBR(item.net_margin_pct)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Volume Vendido:
           </span>
-          <span className="font-semibold text-slate-900 dark:text-white">
-            {formatIntegerBR(item.units)} unid. ({formatIntegerBR(item.orders)} ped.)
+          <span className="font-semibold text-[#333]">
+            {formatIntegerBR(item.units)} unid. ({formatIntegerBR(item.realized_orders)} ped.)
           </span>
         </div>
       </div>
@@ -118,12 +119,11 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
   selectedListingId,
   onSelectSku,
   onSelectListingId,
-  isDark,
 }) => {
   const [mode, setMode] = useState<RankingMode>('sku');
 
-  const axisColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? '#1E293B' : '#F1F5F9';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const rows: ChartRow[] =
     mode === 'sku'
@@ -134,9 +134,9 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
           listingId: item.listing_id,
           flavorOrSkus: `Sabor: ${item.flavor}`,
           net_revenue: item.net_revenue,
-          gross_revenue: item.gross_revenue,
+          gross_revenue_realized: item.gross_revenue_realized,
           units: item.units,
-          orders: item.orders,
+          realized_orders: item.realized_orders,
           net_margin_pct: item.net_margin_pct,
           share_revenue_pct: item.share_revenue_pct,
         }))
@@ -149,9 +149,9 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
           listingId: item.listing_id,
           flavorOrSkus: `${item.sku_count} variante(s): ${item.skus.join(', ')}`,
           net_revenue: item.net_revenue,
-          gross_revenue: item.gross_revenue,
+          gross_revenue_realized: item.gross_revenue_realized,
           units: item.units,
-          orders: item.orders,
+          realized_orders: item.realized_orders,
           net_margin_pct: item.net_margin_pct,
           share_revenue_pct: item.share_revenue_pct,
         }));
@@ -167,7 +167,7 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
   };
 
   return (
-    <article className="flex h-full w-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-surface-dark-card">
+    <article className="flex h-full w-full flex-col justify-between rounded border border-[#E0E0E0] bg-white p-5 shadow-card">
       <div className="flex flex-1 flex-col justify-between">
         {/* Header & Mode Toggle */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -177,45 +177,32 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                 className="h-4 w-4 text-ml-blue shrink-0"
                 aria-hidden="true"
               />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#333]">
                 Ranking de Produtos e Anúncios
               </h3>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#666]">
               Clique em um item para filtrar o painel por SKU (sabor) ou código de anúncio MLB
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Modo de agrupamento de produtos"
-            className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
-          >
-            <button
-              type="button"
-              onClick={() => setMode('sku')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                mode === 'sku'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              Por SKU ({skuRanking.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('listing')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                mode === 'listing'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-              }`}
-            >
-              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-              Por Anúncio MLB ({listingRanking.length})
-            </button>
-          </div>
+          <SegmentedControl
+            ariaLabel="Modo de agrupamento de produtos"
+            options={[
+              {
+                value: 'sku' as RankingMode,
+                label: `Por SKU (${skuRanking.length})`,
+                icon: <Layers className="h-3 w-3" aria-hidden="true" />,
+              },
+              {
+                value: 'listing' as RankingMode,
+                label: `Por Anúncio MLB (${listingRanking.length})`,
+                icon: <Tag className="h-3 w-3" aria-hidden="true" />,
+              },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
 
         {/* Horizontal Bar Chart */}
@@ -266,7 +253,7 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                   return (
                     <Cell
                       key={entry.id}
-                      fill={isSelected ? '#10B981' : '#3483FA'}
+                      fill={isSelected ? '#00A650' : '#3483FA'}
                     />
                   );
                 })}
@@ -276,9 +263,9 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
         </div>
 
         {/* Interactive Ranking List */}
-        <div className="mt-3 max-h-[215px] overflow-y-auto rounded-lg border border-slate-100 dark:border-slate-800">
+        <div className="mt-3 max-h-[215px] overflow-y-auto rounded-lg border border-[#F5F5F5]">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <thead className="sticky top-0 bg-[#F5F5F5] text-[11px] font-semibold text-[#666]">
               <tr>
                 <th className="px-3 py-2">
                   {mode === 'sku' ? 'SKU / Sabor & Anúncio' : 'Anúncio MLB / Título'}
@@ -289,7 +276,7 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                 <th className="px-3 py-2 text-right">Líquido (BRL)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <tbody className="divide-y divide-[#F5F5F5]">
               {rows.map((row, idx) => {
                 const isSelected =
                   (mode === 'sku' && selectedSku === row.id) ||
@@ -301,47 +288,47 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                     onClick={() => handleRowClick(row.id)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-ml-blue-light/80 dark:bg-ml-blue/20'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                        ? 'bg-ml-blue-light/80'
+                        : 'hover:bg-[#F5F5F5]'
                     }`}
                   >
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 font-mono text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F5F5F5] font-mono text-[10px] font-bold text-[#333]">
                           {idx + 1}
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono font-bold text-slate-900 dark:text-white">
+                            <span className="font-mono font-bold text-[#333]">
                               {row.id}
                             </span>
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                              {mode === 'sku' ? row.flavorOrSkus : `${row.orders} ped.`}
+                            <span className="rounded bg-[#F5F5F5] px-1.5 py-0.5 text-[10px] font-medium text-[#666]">
+                              {mode === 'sku' ? row.flavorOrSkus : `${row.realized_orders} ped.`}
                             </span>
                             {mode === 'sku' && (
-                              <span className="font-mono text-[10px] text-slate-400">
+                              <span className="font-mono text-[10px] text-[#999]">
                                 {row.listingId}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400 max-w-[260px]">
+                          <p className="line-clamp-2 text-[11px] leading-snug text-[#666]">
                             {row.subtitle}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-2 py-2 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
+                    <td className="whitespace-nowrap px-2 py-2 text-right font-mono font-medium text-[#333]">
                       {formatIntegerBR(row.units)}
                     </td>
-                    <td className="px-2 py-2 text-right font-mono text-slate-600 dark:text-slate-400">
-                      {formatCurrencyBRL(row.gross_revenue)}
+                    <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#666]">
+                      {formatCurrencyBRL(row.gross_revenue_realized)}
                     </td>
-                    <td className="px-2 py-2 text-right">
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <td className="whitespace-nowrap px-2 py-2 text-right">
+                      <span className="rounded-full bg-[#EAF8E6] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#00A650]">
                         {formatPercentBR(row.net_margin_pct)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="whitespace-nowrap px-3 py-2 text-right font-mono font-bold text-[#333]">
                       {formatCurrencyBRL(row.net_revenue)}
                     </td>
                   </tr>

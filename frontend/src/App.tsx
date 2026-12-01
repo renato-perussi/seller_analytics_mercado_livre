@@ -1,11 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  fetchAllOrdersForExport,
   fetchDashboard,
   fetchFilters,
   fetchOrders,
-  resetDataset,
-  uploadDatasetCsv,
 } from './api/client';
 import { AdsAndStatusPanel } from './components/charts/AdsAndStatusPanel';
 import { FinancialBreakdownChart } from './components/charts/FinancialBreakdownChart';
@@ -16,8 +13,6 @@ import {
   DashboardErrorState,
   DashboardSkeleton,
   EmptyFilterState,
-  FeedbackBanner,
-  type FeedbackNotice,
 } from './components/DashboardStates';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { Header } from './components/Header';
@@ -25,16 +20,15 @@ import { KpiSection } from './components/KpiSection';
 import { OrderDetailModal } from './components/OrderDetailModal';
 import { OrdersTable } from './components/OrdersTable';
 import { useDebouncedValue } from './hooks/useDebouncedValue';
-import { useTheme } from './hooks/useTheme';
 import type {
   DashboardFilterState,
   DashboardResponse,
   FiltersResponse,
   OrderRecord,
   OrdersResponse,
+  SortableOrderField,
   SortDirection,
 } from './types/dashboard';
-import { exportOrdersToCsv } from './utils/formatters';
 
 const INITIAL_FILTERS: DashboardFilterState = {
   start_date: '',
@@ -49,7 +43,6 @@ const INITIAL_FILTERS: DashboardFilterState = {
 };
 
 export const App: React.FC = () => {
-  const { isDark, toggleTheme } = useTheme();
 
   const [filterOptions, setFilterOptions] = useState<FiltersResponse | null>(
     null,
@@ -64,19 +57,14 @@ export const App: React.FC = () => {
 
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
-  const [sortBy, setSortBy] = useState<string>('sale_date');
+  const [sortBy, setSortBy] = useState<SortableOrderField>('sale_date');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
 
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
 
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [isOrdersLoading, setIsOrdersLoading] = useState<boolean>(false);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
-  const [isExporting, setIsExporting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [feedbackNotice, setFeedbackNotice] = useState<FeedbackNotice | null>(
-    null,
-  );
   const [reloadToken, setReloadToken] = useState<number>(0);
 
   const effectiveFilters = useMemo<DashboardFilterState>(
@@ -219,7 +207,7 @@ export const App: React.FC = () => {
   }, [filterOptions]);
 
   const handleSortChange = useCallback(
-    (column: string) => {
+    (column: SortableOrderField) => {
       if (sortBy === column) {
         setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
       } else {
@@ -235,91 +223,6 @@ export const App: React.FC = () => {
     setPageSize(newSize);
     setPage(1);
   }, []);
-
-  const handleUploadCsv = async (file: File) => {
-    setIsUploading(true);
-    setFeedbackNotice(null);
-    try {
-      const mutation = await uploadDatasetCsv(file);
-      const newMeta = await loadFilterMetadata(true);
-      setFilters({
-        ...INITIAL_FILTERS,
-        start_date: newMeta.min_date,
-        end_date: newMeta.max_date,
-      });
-      setPage(1);
-      setReloadToken((c) => c + 1);
-      setFeedbackNotice({
-        type: 'success',
-        message: `Arquivo "${mutation.active_source}" importado com sucesso (${mutation.dataset_rows} pedidos analisados).`,
-      });
-    } catch (err: unknown) {
-      setFeedbackNotice({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? `Falha ao importar CSV: ${err.message}`
-            : 'Não foi possível importar o arquivo CSV enviado.',
-      });
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleResetDataset = async () => {
-    setIsUploading(true);
-    setFeedbackNotice(null);
-    try {
-      const mutation = await resetDataset();
-      const newMeta = await loadFilterMetadata(true);
-      setFilters({
-        ...INITIAL_FILTERS,
-        start_date: newMeta.min_date,
-        end_date: newMeta.max_date,
-      });
-      setPage(1);
-      setReloadToken((c) => c + 1);
-      setFeedbackNotice({
-        type: 'success',
-        message: `Base restaurada para o padrão "${mutation.active_source}" (${mutation.dataset_rows} pedidos).`,
-      });
-    } catch (err: unknown) {
-      setFeedbackNotice({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? `Falha ao restaurar dataset: ${err.message}`
-            : 'Erro ao restaurar dataset padrão.',
-      });
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleExportCsv = async () => {
-    setIsExporting(true);
-    try {
-      const records = await fetchAllOrdersForExport(
-        effectiveFilters,
-        sortBy,
-        sortDir,
-      );
-      exportOrdersToCsv(
-        records,
-        `mercado_livre_vendas_${filterOptions?.active_source.replace('.csv', '') || '2023'}.csv`,
-      );
-    } catch (err: unknown) {
-      setFeedbackNotice({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? `Erro ao exportar CSV: ${err.message}`
-            : 'Não foi possível exportar os pedidos filtrados.',
-      });
-    } finally {
-      setIsExporting(false);
-    }
-  };
 
   const handleRetry = () => {
     setIsInitialLoading(true);
@@ -345,29 +248,18 @@ export const App: React.FC = () => {
     dashboardData?.kpis.total_orders ?? ordersData?.total ?? totalDatasetRows;
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-light text-slate-900 dark:bg-surface-dark dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface-light text-[#333]">
       {/* Top Mercado Livre Seller Center Header */}
       <Header
         activeSource={activeSource}
         totalRows={totalDatasetRows}
         filteredRows={filteredRows}
-        isUploading={isUploading}
-        isExporting={isExporting}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        onUploadFile={handleUploadCsv}
-        onResetDataset={handleResetDataset}
-        onExportCsv={handleExportCsv}
+        searchValue={filters.search}
+        onSearchChange={(value) => handleUpdateFilter('search', value)}
       />
 
       {/* Main Container */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Upload / Reset Feedback Banner */}
-        <FeedbackBanner
-          notice={feedbackNotice}
-          onDismiss={() => setFeedbackNotice(null)}
-        />
-
+      <main className="mx-auto w-full max-w-[1220px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {/* Global Controls / Filter Bar */}
         <GlobalFilterBar
           filters={filters}
@@ -401,13 +293,11 @@ export const App: React.FC = () => {
                   onChangeGranularity={(g) =>
                     handleUpdateFilter('granularity', g)
                   }
-                  isDark={isDark}
                 />
               </div>
               <div className="flex lg:col-span-5">
                 <FinancialBreakdownChart
                   steps={dashboardData.financial_breakdown}
-                  isDark={isDark}
                 />
               </div>
             </section>
@@ -427,7 +317,6 @@ export const App: React.FC = () => {
                   onSelectListingId={(lid) =>
                     handleUpdateFilter('listing_id', lid)
                   }
-                  isDark={isDark}
                 />
               </div>
               <div className="flex lg:col-span-6">
@@ -435,7 +324,6 @@ export const App: React.FC = () => {
                   states={dashboardData.state_breakdown}
                   selectedState={filters.state}
                   onSelectState={(st) => handleUpdateFilter('state', st)}
-                  isDark={isDark}
                 />
               </div>
             </section>
@@ -448,7 +336,6 @@ export const App: React.FC = () => {
               selectedStatus={filters.status}
               onSelectAdSale={(ad) => handleUpdateFilter('ad_sale', ad)}
               onSelectStatus={(st) => handleUpdateFilter('status', st)}
-              isDark={isDark}
             />
 
             {/* LEVEL 3 — OPERATIONAL DETAIL (Paginated & Sortable Orders Table) */}
@@ -469,8 +356,8 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="mt-10 border-t border-slate-200/80 bg-white py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-surface-dark-card dark:text-slate-400">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
+      <footer className="mt-10 border-t border-[#E0E0E0]/80 bg-white py-4 text-xs text-[#666]">
+        <div className="mx-auto flex max-w-[1220px] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
           <span>
             <strong>Mercado Livre Seller Analytics</strong> • Painel Executivo &
             Operacional de Vendas

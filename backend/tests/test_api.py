@@ -65,8 +65,8 @@ def test_dashboard_endpoint_unfiltered_and_filtered(client: TestClient) -> None:
 
     kpis = data["kpis"]
     assert kpis["net_revenue"] == pytest.approx(9040.83)
-    assert kpis["gross_revenue"] == pytest.approx(12114.22)
-    assert kpis["gross_product_revenue_all"] == pytest.approx(12823.28)
+    assert kpis["gross_revenue_realized"] == pytest.approx(12114.22)
+    assert kpis["gross_revenue_all"] == pytest.approx(12823.28)
     assert kpis["total_orders"] == 99
     assert kpis["realized_orders"] == 95
     assert kpis["canceled_orders"] == 4
@@ -108,7 +108,6 @@ def test_orders_endpoint_pagination_sorting_and_search(client: TestClient) -> No
     data = response.json()
 
     assert data["total"] == 99
-    assert data["total_count"] == 99
     assert data["page"] == 1
     assert data["page_size"] == 5
     assert data["total_pages"] == 20
@@ -140,6 +139,67 @@ def test_orders_endpoint_pagination_sorting_and_search(client: TestClient) -> No
         assert item["is_realized"] is False
         assert item["delivery_days"] is None
         assert item["dispatch_days"] is None
+
+
+def test_ad_sale_param_variants_and_validation(client: TestClient) -> None:
+    """Verify ad_sale accepts pt-BR/bool variants and rejects invalid values with 400."""
+    for truthy in ["true", "1", "sim", "ads"]:
+        resp = client.get("/api/dashboard", params={"ad_sale": truthy})
+        assert resp.status_code == 200
+        assert resp.json()["kpis"]["ad_sales_share_pct"] == 100.0
+
+    for falsy in ["false", "0", "não", "organico"]:
+        resp = client.get("/api/dashboard", params={"ad_sale": falsy})
+        assert resp.status_code == 200
+        assert resp.json()["kpis"]["ad_sales_share_pct"] == 0.0
+
+    invalid_resp = client.get("/api/dashboard", params={"ad_sale": "maybe"})
+    assert invalid_resp.status_code == 400
+
+
+def test_invalid_date_range_and_granularity_rejected(client: TestClient) -> None:
+    """Verify start_date > end_date returns 400 and unknown granularity returns 422."""
+    range_resp = client.get(
+        "/api/dashboard",
+        params={"start_date": "2023-06-01", "end_date": "2023-01-01"},
+    )
+    assert range_resp.status_code == 400
+
+    granularity_resp = client.get("/api/dashboard", params={"granularity": "year"})
+    assert granularity_resp.status_code == 422
+
+
+def test_reset_alias_and_trimmed_response_contract(client: TestClient) -> None:
+    """Verify /api/reset alias works and removed fields stay out of payloads."""
+    reset_resp = client.post("/api/reset")
+    assert reset_resp.status_code == 200
+    assert reset_resp.json()["dataset_rows"] == 99
+
+    dashboard_data = client.get("/api/dashboard").json()
+    assert "weekly_time_series" not in dashboard_data
+
+    orders_data = client.get("/api/orders", params={"page_size": 5}).json()
+    assert "total_count" not in orders_data
+    assert orders_data["total"] == 99
+    for item in orders_data["items"]:
+        assert "total_brl" not in item
+
+
+def test_upload_rejects_oversized_and_accepts_uppercase_extension(
+    client: TestClient,
+) -> None:
+    """Verify >10 MB uploads return 400 and .CSV extension is accepted."""
+    oversized = io.BytesIO(b"x" * (11 * 1024 * 1024))
+    big_resp = client.post("/api/upload", files={"file": ("big.csv", oversized, "text/csv")})
+    assert big_resp.status_code == 400
+
+    raw_lines = DEFAULT_CSV_PATH.read_text(encoding="utf-8").splitlines()
+    small_csv = "\n".join(raw_lines[:16]).encode("utf-8")
+    upper_resp = client.post(
+        "/api/upload", files={"file": ("CUSTOM.CSV", io.BytesIO(small_csv), "text/csv")}
+    )
+    assert upper_resp.status_code == 200
+    assert upper_resp.json()["dataset_rows"] == 15
 
 
 def test_upload_and_reset_dataset_endpoints(client: TestClient) -> None:

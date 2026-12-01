@@ -7,12 +7,12 @@
     color-scheme: light;
   }
 
-  html.dark {
-    color-scheme: dark;
-  }
-
   body {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: 'Proxima Nova', -apple-system, 'Helvetica Neue', Helvetica,
+      Roboto, Arial, sans-serif;
+    background-color: #eeeeee;
+    color: #333333;
+    -webkit-font-smoothing: antialiased;
   }
 }
 

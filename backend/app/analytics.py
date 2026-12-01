@@ -51,7 +51,6 @@ SORTABLE_ORDER_COLUMNS: set[str] = {
     "shipping_fee",
     "cancellation_amount",
     "net_revenue",
-    "total_brl",
     "sku",
     "listing_id",
     "listing_title",
@@ -63,6 +62,39 @@ SORTABLE_ORDER_COLUMNS: set[str] = {
     "delivery_days",
     "transit_days",
 }
+
+INACTIVE_FILTER_VALUES: frozenset[str] = frozenset({"", "all", "todos", "todas"})
+
+
+def _is_active_filter(value: str | None) -> bool:
+    """Check whether a free-text filter value should actually constrain the query."""
+    return bool(value and value.strip().lower() not in INACTIVE_FILTER_VALUES)
+
+
+def _summarize_group(group: pd.DataFrame, total_net_revenue: float) -> dict[str, float | int]:
+    """Compute realized/total revenue, fees, margins, and shares shared by group breakdowns.
+
+    Empty groups yield zeros, so callers no longer need defensive per-field branches.
+    """
+    realized = group[group["is_realized"]]
+    gross_revenue = round(float(realized["product_revenue"].sum()), 2)
+    net_revenue = round(float(group["net_revenue"].sum()), 2)
+    return {
+        "realized_orders": int(len(realized)),
+        "total_orders": int(len(group)),
+        "canceled_orders": int(group["is_canceled"].sum()),
+        "units": int(realized["units"].sum()),
+        "gross_revenue_realized": gross_revenue,
+        "net_revenue": net_revenue,
+        "sale_fees": round(float(realized["sale_fee"].sum()), 2),
+        "shipping_fees": round(float(realized["shipping_fee"].sum()), 2),
+        "net_margin_pct": (
+            round((net_revenue / gross_revenue) * 100.0, 2) if gross_revenue > 0 else 0.0
+        ),
+        "share_revenue_pct": (
+            round((net_revenue / total_net_revenue) * 100.0, 2) if total_net_revenue > 0 else 0.0
+        ),
+    }
 
 
 def get_available_filters(
@@ -99,28 +131,24 @@ def get_available_filters(
         s for s in raw_statuses if s not in preferred_status_order
     )
 
-    sku_options: list[SkuFilterOption] = []
-    for sku_val in skus:
-        sub = df[df["sku"] == sku_val].iloc[0]
-        sku_options.append(
-            SkuFilterOption(
-                sku=sku_val,
-                listing_id=str(sub["listing_id"]),
-                title=str(sub["listing_title"]),
-                flavor=str(sub["flavor"]),
-            )
+    sku_options = [
+        SkuFilterOption(
+            sku=str(sku_val),
+            listing_id=str(sub["listing_id"].iloc[0]),
+            title=str(sub["listing_title"].iloc[0]),
+            flavor=str(sub["flavor"].iloc[0]),
         )
+        for sku_val, sub in df.groupby("sku", sort=True)
+    ]
 
-    listing_options: list[ListingFilterOption] = []
-    for listing_val in listings:
-        sub_df = df[df["listing_id"] == listing_val]
-        listing_options.append(
-            ListingFilterOption(
-                listing_id=listing_val,
-                title=str(sub_df["listing_title"].iloc[0]),
-                sku_count=int(sub_df["sku"].nunique()),
-            )
+    listing_options = [
+        ListingFilterOption(
+            listing_id=str(listing_val),
+            title=str(sub_df["listing_title"].iloc[0]),
+            sku_count=int(sub_df["sku"].nunique()),
         )
+        for listing_val, sub_df in df.groupby("listing_id", sort=True)
+    ]
 
     return FiltersResponse(
         min_date=min_date,
@@ -153,25 +181,20 @@ def apply_filters(df: pd.DataFrame, params: DashboardFilterParams) -> pd.DataFra
         if pd.notna(end_dt):
             mask &= df["sale_date"].dt.date <= end_dt.date()
 
-    if params.state and params.state.strip().lower() not in {"", "all", "todos", "todas"}:
-        state_val = params.state.strip().lower()
+    if _is_active_filter(params.state):
+        state_val = (params.state or "").strip().lower()
         mask &= (df["state"].str.lower() == state_val) | (df["state_code"].str.lower() == state_val)
 
-    if params.sku and params.sku.strip().lower() not in {"", "all", "todos", "todas"}:
-        sku_val = params.sku.strip().lower()
+    if _is_active_filter(params.sku):
+        sku_val = (params.sku or "").strip().lower()
         mask &= df["sku"].str.lower() == sku_val
 
-    if params.listing_id and params.listing_id.strip().lower() not in {
-        "",
-        "all",
-        "todos",
-        "todas",
-    }:
-        listing_val = params.listing_id.strip().lower()
+    if _is_active_filter(params.listing_id):
+        listing_val = (params.listing_id or "").strip().lower()
         mask &= df["listing_id"].str.lower() == listing_val
 
-    if params.status and params.status.strip().lower() not in {"", "all", "todos", "todas"}:
-        status_val = params.status.strip().lower()
+    if _is_active_filter(params.status):
+        status_val = (params.status or "").strip().lower()
         mask &= df["status"].str.lower() == status_val
 
     if params.ad_sale is not None:
@@ -199,8 +222,8 @@ def compute_kpis(df: pd.DataFrame) -> DashboardKPIs:
     if total_orders == 0:
         return DashboardKPIs(
             net_revenue=0.0,
-            gross_revenue=0.0,
-            gross_product_revenue_all=0.0,
+            gross_revenue_realized=0.0,
+            gross_revenue_all=0.0,
             shipping_revenue=0.0,
             sale_fees=0.0,
             shipping_fees=0.0,
@@ -231,8 +254,8 @@ def compute_kpis(df: pd.DataFrame) -> DashboardKPIs:
     mediation_orders = int(df["is_mediation"].sum())
 
     net_revenue = round(float(df["net_revenue"].sum()), 2)
-    gross_revenue = round(float(realized_df["product_revenue"].sum()), 2)
-    gross_product_revenue_all = round(float(df["product_revenue"].sum()), 2)
+    gross_revenue_realized = round(float(realized_df["product_revenue"].sum()), 2)
+    gross_revenue_all = round(float(df["product_revenue"].sum()), 2)
     shipping_revenue = round(float(realized_df["shipping_revenue"].sum()), 2)
     sale_fees = round(float(realized_df["sale_fee"].sum()), 2)
     shipping_fees = round(float(realized_df["shipping_fee"].sum()), 2)
@@ -240,18 +263,24 @@ def compute_kpis(df: pd.DataFrame) -> DashboardKPIs:
     total_fees = round(sale_fees + shipping_fees, 2)
     cancellation_amount = round(float(df["cancellation_amount"].sum()), 2)
 
-    gross_plus_shipping = round(gross_revenue + shipping_revenue, 2)
+    gross_plus_shipping = round(gross_revenue_realized + shipping_revenue, 2)
     fee_burden_pct = (
         round((total_fees / gross_plus_shipping) * 100.0, 2) if gross_plus_shipping > 0 else 0.0
     )
-    net_margin_pct = round((net_revenue / gross_revenue) * 100.0, 2) if gross_revenue > 0 else 0.0
+    net_margin_pct = (
+        round((net_revenue / gross_revenue_realized) * 100.0, 2)
+        if gross_revenue_realized > 0
+        else 0.0
+    )
     cancellation_rate_pct = (
         round((canceled_orders / total_orders) * 100.0, 2) if total_orders > 0 else 0.0
     )
 
     units_sold = int(realized_df["units"].sum()) if realized_orders > 0 else 0
     average_ticket = round(net_revenue / realized_orders, 2) if realized_orders > 0 else 0.0
-    gross_average_ticket = round(gross_revenue / realized_orders, 2) if realized_orders > 0 else 0.0
+    gross_average_ticket = (
+        round(gross_revenue_realized / realized_orders, 2) if realized_orders > 0 else 0.0
+    )
 
     valid_delivery = realized_df["delivery_days"].dropna()
     valid_dispatch = realized_df["dispatch_days"].dropna()
@@ -268,8 +297,8 @@ def compute_kpis(df: pd.DataFrame) -> DashboardKPIs:
 
     return DashboardKPIs(
         net_revenue=net_revenue,
-        gross_revenue=gross_revenue,
-        gross_product_revenue_all=gross_product_revenue_all,
+        gross_revenue_realized=gross_revenue_realized,
+        gross_revenue_all=gross_revenue_all,
         shipping_revenue=shipping_revenue,
         sale_fees=sale_fees,
         shipping_fees=shipping_fees,
@@ -328,7 +357,7 @@ def compute_time_series(
             TimeSeriesPoint(
                 period=period_str,
                 label=label_str,
-                gross_revenue=round(float(realized_group["product_revenue"].sum()), 2),
+                gross_revenue_realized=round(float(realized_group["product_revenue"].sum()), 2),
                 net_revenue=round(float(group["net_revenue"].sum()), 2),
                 sale_fees=round(float(realized_group["sale_fee"].sum()), 2),
                 shipping_fees=round(float(realized_group["shipping_fee"].sum()), 2),
@@ -354,7 +383,7 @@ def compute_financial_breakdown(df: pd.DataFrame) -> list[FinancialBreakdownStep
     total_inflow = round(gross_prod + ship_rev, 2)
 
     raw_steps: list[tuple[str, str, Literal["credit", "debit", "total"], float]] = [
-        ("gross_product_revenue", "Receita de Produtos", "credit", gross_prod),
+        ("gross_revenue_all", "Receita de Produtos", "credit", gross_prod),
         ("shipping_revenue", "Receita de Envio", "credit", ship_rev),
         ("sale_fees", "Tarifas de Venda", "debit", sale_fee_ded),
         ("shipping_fees", "Tarifas de Envio", "debit", ship_fee_ded),
@@ -395,45 +424,21 @@ def compute_sku_ranking(df: pd.DataFrame) -> list[SkuRankingItem]:
     items: list[SkuRankingItem] = []
 
     for sku_val, group in df.groupby("sku", sort=False):
-        realized = group[group["is_realized"]]
+        metrics = _summarize_group(group, total_net_revenue)
         first_row = group.iloc[0]
-
-        orders = int(len(realized))
-        total_orders = int(len(group))
-        canceled_orders = int(group["is_canceled"].sum())
-        units = int(realized["units"].sum())
-        gross_rev = round(float(realized["product_revenue"].sum()), 2)
-        net_rev = round(float(group["net_revenue"].sum()), 2)
-        sale_fees = round(float(realized["sale_fee"].sum()), 2)
-        shipping_fees = round(float(realized["shipping_fee"].sum()), 2)
-
-        net_margin_pct = round((net_rev / gross_rev) * 100.0, 2) if gross_rev > 0 else 0.0
         avg_price = (
-            round(gross_rev / units, 2)
-            if units > 0
+            round(metrics["gross_revenue_realized"] / metrics["units"], 2)
+            if metrics["units"] > 0
             else round(float(group["unit_price"].mean()), 2)
         )
-        share_rev_pct = (
-            round((net_rev / total_net_revenue) * 100.0, 2) if total_net_revenue > 0 else 0.0
-        )
-
         items.append(
             SkuRankingItem(
                 sku=str(sku_val),
                 listing_id=str(first_row["listing_id"]),
                 title=str(first_row["listing_title"]),
                 flavor=str(first_row["flavor"]),
-                orders=orders,
-                total_orders=total_orders,
-                canceled_orders=canceled_orders,
-                units=units,
-                gross_revenue=gross_rev,
-                net_revenue=net_rev,
-                sale_fees=sale_fees,
-                shipping_fees=shipping_fees,
-                net_margin_pct=net_margin_pct,
                 average_price=avg_price,
-                share_revenue_pct=share_rev_pct,
+                **metrics,  # type: ignore[arg-type]
             )
         )
 
@@ -450,40 +455,16 @@ def compute_listing_ranking(df: pd.DataFrame) -> list[ListingRankingItem]:
     items: list[ListingRankingItem] = []
 
     for listing_val, group in df.groupby("listing_id", sort=False):
-        realized = group[group["is_realized"]]
+        metrics = _summarize_group(group, total_net_revenue)
         first_row = group.iloc[0]
         skus_list = sorted(group["sku"].unique().tolist())
-
-        orders = int(len(realized))
-        total_orders = int(len(group))
-        canceled_orders = int(group["is_canceled"].sum())
-        units = int(realized["units"].sum())
-        gross_rev = round(float(realized["product_revenue"].sum()), 2)
-        net_rev = round(float(group["net_revenue"].sum()), 2)
-        sale_fees = round(float(realized["sale_fee"].sum()), 2)
-        shipping_fees = round(float(realized["shipping_fee"].sum()), 2)
-
-        net_margin_pct = round((net_rev / gross_rev) * 100.0, 2) if gross_rev > 0 else 0.0
-        share_rev_pct = (
-            round((net_rev / total_net_revenue) * 100.0, 2) if total_net_revenue > 0 else 0.0
-        )
-
         items.append(
             ListingRankingItem(
                 listing_id=str(listing_val),
                 title=str(first_row["listing_title"]),
                 sku_count=len(skus_list),
                 skus=skus_list,
-                orders=orders,
-                total_orders=total_orders,
-                canceled_orders=canceled_orders,
-                units=units,
-                gross_revenue=gross_rev,
-                net_revenue=net_rev,
-                sale_fees=sale_fees,
-                shipping_fees=shipping_fees,
-                net_margin_pct=net_margin_pct,
-                share_revenue_pct=share_rev_pct,
+                **metrics,  # type: ignore[arg-type]
             )
         )
 
@@ -500,107 +481,89 @@ def compute_state_breakdown(df: pd.DataFrame) -> list[StateBreakdownItem]:
     items: list[StateBreakdownItem] = []
 
     for state_val, group in df.groupby("state", sort=False):
+        metrics = _summarize_group(group, total_net_revenue)
         realized = group[group["is_realized"]]
-        state_code = str(group["state_code"].iloc[0])
-
-        orders = int(len(realized))
-        total_orders = int(len(group))
-        canceled_orders = int(group["is_canceled"].sum())
-        units = int(realized["units"].sum())
-        gross_rev = round(float(realized["product_revenue"].sum()), 2)
-        net_rev = round(float(group["net_revenue"].sum()), 2)
-        share_pct = (
-            round((net_rev / total_net_revenue) * 100.0, 2) if total_net_revenue > 0 else 0.0
-        )
-
         valid_deliv = realized["delivery_days"].dropna()
         valid_disp = realized["dispatch_days"].dropna()
-        avg_deliv = round(float(valid_deliv.mean()), 2) if len(valid_deliv) > 0 else 0.0
-        avg_disp = round(float(valid_disp.mean()), 2) if len(valid_disp) > 0 else 0.0
-        avg_ship_fee = (
-            round(float(realized["shipping_fee"].mean()), 2) if len(realized) > 0 else 0.0
-        )
-
         items.append(
             StateBreakdownItem(
                 state=str(state_val),
-                state_code=state_code,
-                orders=orders,
-                total_orders=total_orders,
-                canceled_orders=canceled_orders,
-                units=units,
-                gross_revenue=gross_rev,
-                net_revenue=net_rev,
-                share_pct=share_pct,
-                avg_delivery_days=avg_deliv,
-                avg_dispatch_days=avg_disp,
-                avg_shipping_fee=avg_ship_fee,
+                state_code=str(group["state_code"].iloc[0]),
+                share_revenue_pct=metrics["share_revenue_pct"],
+                avg_delivery_days=(
+                    round(float(valid_deliv.mean()), 2) if len(valid_deliv) > 0 else 0.0
+                ),
+                avg_dispatch_days=(
+                    round(float(valid_disp.mean()), 2) if len(valid_disp) > 0 else 0.0
+                ),
+                avg_shipping_fee=(
+                    round(float(realized["shipping_fee"].mean()), 2) if len(realized) > 0 else 0.0
+                ),
+                realized_orders=metrics["realized_orders"],
+                total_orders=metrics["total_orders"],
+                canceled_orders=metrics["canceled_orders"],
+                units=metrics["units"],
+                gross_revenue_realized=metrics["gross_revenue_realized"],
+                net_revenue=metrics["net_revenue"],
             )
         )
 
-    items.sort(key=lambda x: (-x.net_revenue, -x.orders, x.state))
+    items.sort(key=lambda x: (-x.net_revenue, -x.realized_orders, x.state))
     return items
 
 
 def compute_ads_breakdown(df: pd.DataFrame) -> list[AdsBreakdownItem]:
     """Compare performance between Mercado Ads sales and Organic sales."""
-    total_net_revenue = round(float(df["net_revenue"].sum()), 2) if not df.empty else 0.0
-    total_realized_orders = int(df["is_realized"].sum()) if not df.empty else 0
+    if df.empty:
+        return [
+            AdsBreakdownItem(
+                segment=label,
+                is_ad_sale=is_ad,
+                realized_orders=0,
+                total_orders=0,
+                canceled_orders=0,
+                units=0,
+                gross_revenue_realized=0.0,
+                net_revenue=0.0,
+                sale_fees=0.0,
+                shipping_fees=0.0,
+                average_ticket=0.0,
+                gross_average_ticket=0.0,
+                net_margin_pct=0.0,
+                share_revenue_pct=0.0,
+                share_orders_pct=0.0,
+            )
+            for is_ad, label in [(True, "Com Publicidade (Ads)"), (False, "Orgânico")]
+        ]
+
+    total_net_revenue = round(float(df["net_revenue"].sum()), 2)
+    total_realized_orders = int(df["is_realized"].sum())
+    items: list[AdsBreakdownItem] = []
 
     segments: list[tuple[bool, str]] = [
         (True, "Com Publicidade (Ads)"),
         (False, "Orgânico"),
     ]
-    items: list[AdsBreakdownItem] = []
-
     for is_ad, label in segments:
-        if df.empty:
-            group = df
-            realized = df
-        else:
-            group = df[df["is_ad_sale"] == is_ad]
-            realized = group[group["is_realized"]]
-
-        orders = int(len(realized))
-        total_orders = int(len(group))
-        canceled_orders = int(group["is_canceled"].sum()) if not group.empty else 0
-        units = int(realized["units"].sum()) if not realized.empty else 0
-        gross_rev = (
-            round(float(realized["product_revenue"].sum()), 2) if not realized.empty else 0.0
+        group = df[df["is_ad_sale"] == is_ad]
+        metrics = _summarize_group(group, total_net_revenue)
+        orders = metrics["realized_orders"]
+        avg_ticket = round(metrics["net_revenue"] / orders, 2) if orders > 0 else 0.0
+        gross_avg_ticket = (
+            round(metrics["gross_revenue_realized"] / orders, 2) if orders > 0 else 0.0
         )
-        net_rev = round(float(group["net_revenue"].sum()), 2) if not group.empty else 0.0
-        sale_fees = round(float(realized["sale_fee"].sum()), 2) if not realized.empty else 0.0
-        shipping_fees = (
-            round(float(realized["shipping_fee"].sum()), 2) if not realized.empty else 0.0
-        )
-
-        avg_ticket = round(net_rev / orders, 2) if orders > 0 else 0.0
-        gross_avg_ticket = round(gross_rev / orders, 2) if orders > 0 else 0.0
-        net_margin_pct = round((net_rev / gross_rev) * 100.0, 2) if gross_rev > 0 else 0.0
-        share_rev_pct = (
-            round((net_rev / total_net_revenue) * 100.0, 2) if total_net_revenue > 0 else 0.0
-        )
-        share_orders_pct = (
-            round((orders / total_realized_orders) * 100.0, 2) if total_realized_orders > 0 else 0.0
-        )
-
         items.append(
             AdsBreakdownItem(
                 segment=label,
                 is_ad_sale=is_ad,
-                orders=orders,
-                total_orders=total_orders,
-                canceled_orders=canceled_orders,
-                units=units,
-                gross_revenue=gross_rev,
-                net_revenue=net_rev,
-                sale_fees=sale_fees,
-                shipping_fees=shipping_fees,
                 average_ticket=avg_ticket,
                 gross_average_ticket=gross_avg_ticket,
-                net_margin_pct=net_margin_pct,
-                share_revenue_pct=share_rev_pct,
-                share_orders_pct=share_orders_pct,
+                share_orders_pct=(
+                    round((orders / total_realized_orders) * 100.0, 2)
+                    if total_realized_orders > 0
+                    else 0.0
+                ),
+                **metrics,  # type: ignore[arg-type]
             )
         )
 
@@ -627,7 +590,7 @@ def compute_status_breakdown(df: pd.DataFrame) -> list[StatusBreakdownItem]:
                 status=str(status_val),
                 orders=orders,
                 units=units,
-                gross_product_revenue=gross_prod_rev,
+                gross_revenue_all=gross_prod_rev,
                 net_revenue=net_rev,
                 share_orders_pct=share_orders_pct,
             )
@@ -647,7 +610,6 @@ def build_dashboard_response(
     return DashboardResponse(
         kpis=compute_kpis(filtered_df),
         time_series=compute_time_series(filtered_df, granularity=params.granularity),
-        weekly_time_series=compute_time_series(filtered_df, granularity="week"),
         financial_breakdown=compute_financial_breakdown(filtered_df),
         sku_ranking=compute_sku_ranking(filtered_df),
         listing_ranking=compute_listing_ranking(filtered_df),
@@ -688,7 +650,6 @@ def _row_to_order_record(row: pd.Series) -> OrderRecord:
         cancellation_amount=round(float(row["cancellation_amount"]), 2),
         cancellation_deduction=round(float(row["cancellation_deduction"]), 2),
         net_revenue=round(float(row["net_revenue"]), 2),
-        total_brl=round(float(row["total_brl"]), 2),
         is_ad_sale=bool(row["is_ad_sale"]),
         sku=str(row["sku"]),
         listing_id=str(row["listing_id"]),
@@ -749,7 +710,6 @@ def get_paginated_orders(
     return OrdersResponse(
         items=items,
         total=total,
-        total_count=total,
         page=safe_page,
         page_size=safe_page_size,
         total_pages=total_pages,

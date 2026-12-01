@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Equal, Scale } from 'lucide-react';
 import type { FinancialBreakdownStep } from '../../types/dashboard';
 import {
@@ -20,7 +21,6 @@ import {
 
 interface FinancialBreakdownChartProps {
   steps: FinancialBreakdownStep[];
-  isDark: boolean;
 }
 
 interface CustomTooltipProps {
@@ -33,18 +33,18 @@ const BreakdownTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => 
   const step = payload[0].payload;
 
   return (
-    <div className="min-w-[230px] rounded-xl border border-slate-200 bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
-      <p className="font-bold text-slate-900 dark:text-white">{step.label}</p>
-      <div className="mt-2 space-y-1 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+    <div className="min-w-[230px] rounded border border-[#E0E0E0] bg-white/95 p-3 text-xs shadow-lg backdrop-blur-sm">
+      <p className="font-bold text-[#333]">{step.label}</p>
+      <div className="mt-2 space-y-1 border-t border-[#F5F5F5] pt-1.5">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">Valor:</span>
+          <span className="text-[#666]">Valor:</span>
           <span
             className={`font-mono font-bold ${
               step.type === 'debit'
-                ? 'text-red-600 dark:text-red-400'
+                ? 'text-[#F23D4F]'
                 : step.type === 'total'
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-ml-blue dark:text-blue-400'
+                  ? 'text-[#00A650]'
+                  : 'text-ml-blue'
             }`}
           >
             {step.type === 'credit' && step.value > 0 ? '+' : ''}
@@ -52,18 +52,18 @@ const BreakdownTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => 
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Saldo Acumulado:
           </span>
-          <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+          <span className="font-mono font-semibold text-[#333]">
             {formatCurrencyBRL(step.running_total)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-[#666]">
             Peso s/ Entrada Bruta:
           </span>
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
+          <span className="font-semibold text-[#333]">
             {formatPercentBR(step.share_of_gross_pct)}
           </span>
         </div>
@@ -73,15 +73,15 @@ const BreakdownTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => 
 };
 
 function getStepBarColor(step: FinancialBreakdownStep): string {
-  if (step.type === 'total') return '#10B981';
+  if (step.type === 'total') return '#00A650';
   if (step.type === 'credit') return '#3483FA';
-  if (step.key === 'cancellations') return '#EF4444';
-  return '#F59E0B';
+  if (step.key === 'cancellations') return '#F23D4F';
+  return '#E6A817';
 }
 
 function getShortStepName(key: string, label: string): string {
   switch (key) {
-    case 'gross_product_revenue':
+    case 'gross_revenue_all':
       return 'Rec. Produtos';
     case 'shipping_revenue':
       return 'Rec. Envio';
@@ -100,10 +100,9 @@ function getShortStepName(key: string, label: string): string {
 
 export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = ({
   steps,
-  isDark,
 }) => {
-  const axisColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? '#1E293B' : '#F1F5F9';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const chartData = steps.map((step) => ({
     ...step,
@@ -113,7 +112,7 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
   const finalStep = steps.find((s) => s.key === 'net_revenue');
 
   return (
-    <article className="flex h-full w-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-surface-dark-card">
+    <article className="flex h-full w-full flex-col justify-between rounded border border-[#E0E0E0] bg-white p-5 shadow-card">
       <div className="flex flex-1 flex-col justify-between">
         {/* Header */}
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -123,17 +122,17 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
                 className="h-4 w-4 text-ml-blue shrink-0"
                 aria-hidden="true"
               />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#333]">
                 Decomposição Financeira (Bruto → Líquido)
               </h3>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#666]">
               Conciliação exata ao centavo das entradas, tarifas ML e cancelamentos
             </p>
           </div>
 
           {finalStep && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#00A650]/30 bg-[#EAF8E6] px-2.5 py-1 text-xs font-bold text-[#00A650]">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Conciliado: {formatCurrencyBRL(finalStep.value)}
             </span>
@@ -158,6 +157,9 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
                 tickLine={false}
                 axisLine={{ stroke: gridColor }}
                 interval={0}
+                angle={-18}
+                textAnchor="end"
+                height={48}
               />
               <YAxis
                 tickFormatter={formatCompactCurrencyBRL}
@@ -178,16 +180,16 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
         </div>
 
         {/* Reconciliation Summary Table */}
-        <div className="mt-3 overflow-hidden rounded-lg border border-slate-100 dark:border-slate-800">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+        <div className="mt-3 overflow-x-auto rounded border border-[#F5F5F5]">
+          <table className="w-full min-w-[440px] text-left text-xs">
+            <thead className="bg-[#F5F5F5] text-[11px] font-semibold text-[#666]">
               <tr>
                 <th className="px-2.5 py-1.5">Componente Financeiro</th>
                 <th className="px-2 py-1.5 text-right">% Entrada</th>
                 <th className="px-2.5 py-1.5 text-right">Valor (BRL)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <tbody className="divide-y divide-[#F5F5F5]">
               {steps.map((step) => {
                 const isTotal = step.type === 'total';
                 const isDebit = step.type === 'debit';
@@ -197,19 +199,19 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
                     key={step.key}
                     className={
                       isTotal
-                        ? 'bg-emerald-50/70 font-bold text-slate-900 dark:bg-emerald-950/30 dark:text-white'
-                        : 'text-slate-700 dark:text-slate-300'
+                        ? 'bg-[#EAF8E6]/70 font-bold text-[#333]'
+                        : 'text-[#333]'
                     }
                   >
                     <td className="px-2.5 py-1.5 flex items-center gap-1.5">
                       {isTotal ? (
                         <Equal
-                          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                          className="h-3.5 w-3.5 text-[#00A650] shrink-0"
                           aria-hidden="true"
                         />
                       ) : isDebit ? (
                         <ArrowDownRight
-                          className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0"
+                          className="h-3.5 w-3.5 text-[#A6600A] shrink-0"
                           aria-hidden="true"
                         />
                       ) : (
@@ -220,16 +222,16 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
                       )}
                       <span className="truncate">{step.label}</span>
                     </td>
-                    <td className="px-2 py-1.5 text-right font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-[11px] text-[#666]">
                       {formatPercentBR(step.share_of_gross_pct)}
                     </td>
                     <td
                       className={`px-2.5 py-1.5 text-right font-mono ${
                         isTotal
-                          ? 'text-emerald-700 dark:text-emerald-300'
+                          ? 'text-[#00A650]'
                           : isDebit
-                            ? 'text-red-600 dark:text-red-400'
-                            : 'text-slate-900 dark:text-slate-100'
+                            ? 'text-[#F23D4F]'
+                            : 'text-[#333]'
                       }`}
                     >
                       {step.type === 'credit' && step.value > 0 ? '+' : ''}

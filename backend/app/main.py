@@ -152,7 +152,7 @@ def get_dashboard(
     ad_sale: str | None = Query(default=None, description="Filter by ad sale (true/false)"),
     search: str | None = Query(
         default=None,
-        description="Search across order_id, customer_id, sku, listing_id, listing_title",
+        description="Search across order_id, customer_id, sku, listing, title, flavor, state",
     ),
     granularity: Literal["month", "week", "day"] = Query(
         default="month", description="Time series aggregation granularity"
@@ -189,7 +189,7 @@ def get_orders(
     ad_sale: str | None = Query(default=None, description="Filter by ad sale (true/false)"),
     search: str | None = Query(
         default=None,
-        description="Search across order_id, customer_id, sku, listing_id, listing_title",
+        description="Search across order_id, customer_id, sku, listing, title, flavor, state",
     ),
     page: int = Query(default=1, ge=1, description="1-based page number"),
     page_size: int = Query(default=20, ge=1, le=200, description="Items per page"),

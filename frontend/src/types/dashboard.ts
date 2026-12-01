@@ -13,7 +13,6 @@ export type SortableOrderField =
   | 'shipping_fee'
   | 'cancellation_amount'
   | 'net_revenue'
-  | 'total_brl'
   | 'sku'
   | 'listing_id'
   | 'listing_title'
@@ -24,19 +23,6 @@ export type SortableOrderField =
   | 'dispatch_days'
   | 'delivery_days'
   | 'transit_days';
-
-export interface HealthResponse {
-  status: string;
-  dataset_rows: number;
-  active_source: string;
-}
-
-export interface DatasetMutationResponse {
-  status: string;
-  message: string;
-  active_source: string;
-  dataset_rows: number;
-}
 
 export interface SkuFilterOption {
   sku: string;
@@ -80,8 +66,8 @@ export interface DashboardFilterState {
 
 export interface DashboardKPIs {
   net_revenue: number;
-  gross_revenue: number;
-  gross_product_revenue_all: number;
+  gross_revenue_realized: number;
+  gross_revenue_all: number;
   shipping_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -107,7 +93,7 @@ export interface DashboardKPIs {
 export interface TimeSeriesPoint {
   period: string;
   label: string;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -133,11 +119,11 @@ export interface SkuRankingItem {
   listing_id: string;
   title: string;
   flavor: string;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -151,11 +137,11 @@ export interface ListingRankingItem {
   title: string;
   sku_count: number;
   skus: string[];
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -166,13 +152,13 @@ export interface ListingRankingItem {
 export interface StateBreakdownItem {
   state: string;
   state_code: string;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
-  share_pct: number;
+  share_revenue_pct: number;
   avg_delivery_days: number;
   avg_dispatch_days: number;
   avg_shipping_fee: number;
@@ -181,11 +167,11 @@ export interface StateBreakdownItem {
 export interface AdsBreakdownItem {
   segment: string;
   is_ad_sale: boolean;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -200,7 +186,7 @@ export interface StatusBreakdownItem {
   status: string;
   orders: number;
   units: number;
-  gross_product_revenue: number;
+  gross_revenue_all: number;
   net_revenue: number;
   share_orders_pct: number;
 }
@@ -208,7 +194,6 @@ export interface StatusBreakdownItem {
 export interface DashboardResponse {
   kpis: DashboardKPIs;
   time_series: TimeSeriesPoint[];
-  weekly_time_series: TimeSeriesPoint[];
   financial_breakdown: FinancialBreakdownStep[];
   sku_ranking: SkuRankingItem[];
   listing_ranking: ListingRankingItem[];
@@ -238,7 +223,6 @@ export interface OrderRecord {
   cancellation_amount: number;
   cancellation_deduction: number;
   net_revenue: number;
-  total_brl: number;
   is_ad_sale: boolean;
   sku: string;
   listing_id: string;
@@ -265,10 +249,9 @@ export interface OrderRecord {
 export interface OrdersResponse {
   items: OrderRecord[];
   total: number;
-  total_count: number;
   page: number;
   page_size: number;
   total_pages: number;
-  sort_by: string;
+  sort_by: SortableOrderField;
   sort_dir: SortDirection;
 }

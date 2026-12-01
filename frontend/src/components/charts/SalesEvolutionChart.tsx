@@ -10,7 +10,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { TrendingUp } from 'lucide-react';
+import { SegmentedControl } from '../SegmentedControl';
 import type { TimeGranularity, TimeSeriesPoint } from '../../types/dashboard';
 import {
   formatCompactCurrencyBRL,
@@ -23,7 +25,6 @@ interface SalesEvolutionChartProps {
   data: TimeSeriesPoint[];
   granularity: TimeGranularity;
   onChangeGranularity: (granularity: TimeGranularity) => void;
-  isDark: boolean;
 }
 
 interface CustomTooltipProps {
@@ -39,67 +40,67 @@ const SalesEvolutionTooltip: React.FC<CustomTooltipProps> = ({
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0].payload;
   const marginPct =
-    point.gross_revenue > 0
-      ? (point.net_revenue / point.gross_revenue) * 100
+    point.gross_revenue_realized > 0
+      ? (point.net_revenue / point.gross_revenue_realized) * 100
       : 0;
 
   return (
-    <div className="min-w-[240px] rounded-xl border border-slate-200 bg-white/95 p-3.5 text-xs shadow-lg backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
-        <span className="font-bold text-slate-900 dark:text-white">
+    <div className="min-w-[240px] rounded border border-[#E0E0E0] bg-white/95 p-3.5 text-xs shadow-lg backdrop-blur-sm">
+      <div className="mb-2 flex items-center justify-between border-b border-[#F5F5F5] pb-1.5">
+        <span className="font-bold text-[#333]">
           Período: {point.label}
         </span>
-        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+        <span className="rounded bg-[#EAF8E6] px-1.5 py-0.5 text-[11px] font-semibold text-[#00A650]">
           Margem: {formatPercentBR(marginPct)}
         </span>
       </div>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <span className="flex items-center gap-1.5 text-[#666]">
             <span className="h-2.5 w-2.5 rounded-sm bg-ml-blue" />
             Faturamento Bruto:
           </span>
-          <span className="font-semibold text-slate-900 dark:text-white">
-            {formatCurrencyBRL(point.gross_revenue)}
+          <span className="font-semibold text-[#333]">
+            {formatCurrencyBRL(point.gross_revenue_realized)}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+          <span className="flex items-center gap-1.5 text-[#666]">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#00A650]" />
             Receita Líquida:
           </span>
-          <span className="font-bold text-emerald-700 dark:text-emerald-400">
+          <span className="font-bold text-[#00A650]">
             {formatCurrencyBRL(point.net_revenue)}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+          <span className="flex items-center gap-1.5 text-[#666]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E6A817]" />
             Tarifas Venda + Envio:
           </span>
-          <span className="font-medium text-amber-700 dark:text-amber-400">
+          <span className="font-medium text-[#A6600A]">
             -{formatCurrencyBRL(point.sale_fees + point.shipping_fees)}
           </span>
         </div>
 
-        <div className="my-1.5 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+        <div className="my-1.5 border-t border-[#F5F5F5] pt-1.5">
           <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-600 dark:text-slate-400">
+            <span className="text-[#666]">
               Pedidos Realizados:
             </span>
-            <span className="font-semibold text-slate-900 dark:text-white">
+            <span className="font-semibold text-[#333]">
               {formatIntegerBR(point.realized_orders)} ({formatIntegerBR(point.units)} unid.)
             </span>
           </div>
           {point.canceled_orders > 0 && (
             <div className="mt-0.5 flex items-center justify-between gap-4">
-              <span className="text-red-600 dark:text-red-400">
+              <span className="text-[#F23D4F]">
                 Pedidos Cancelados:
               </span>
-              <span className="font-semibold text-red-600 dark:text-red-400">
+              <span className="font-semibold text-[#F23D4F]">
                 {formatIntegerBR(point.canceled_orders)}
               </span>
             </div>
@@ -114,7 +115,6 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
   data,
   granularity,
   onChangeGranularity,
-  isDark,
 }) => {
   const granularityOptions: Array<{ value: TimeGranularity; label: string }> = [
     { value: 'month', label: 'Mensal' },
@@ -122,8 +122,8 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
     { value: 'day', label: 'Diário' },
   ];
 
-  const axisColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? '#1E293B' : '#F1F5F9';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const peakPeriod =
     data.length > 0
@@ -144,7 +144,7 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
   const totalUnits = data.reduce((acc, item) => acc + item.units, 0);
 
   return (
-    <article className="flex h-full w-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-surface-dark-card">
+    <article className="flex h-full w-full flex-col justify-between rounded border border-[#E0E0E0] bg-white p-5 shadow-card">
       <div className="flex flex-1 flex-col">
         {/* Card Header */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -154,39 +154,21 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
                 className="h-4 w-4 text-ml-blue shrink-0"
                 aria-hidden="true"
               />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-[#333]">
                 Evolução de Vendas e Pedidos Realizados
               </h3>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#666]">
               Comparativo temporal entre Faturamento Bruto, Receita Líquida (Total BRL) e volume de pedidos
             </p>
           </div>
 
-          {/* Granularity Toggle */}
-          <div
-            role="group"
-            aria-label="Granularidade temporal do gráfico"
-            className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
-          >
-            {granularityOptions.map((opt) => {
-              const isActive = granularity === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => onChangeGranularity(opt.value)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-ml-blue text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel="Granularidade temporal do gráfico"
+            options={granularityOptions}
+            value={granularity}
+            onChange={onChangeGranularity}
+          />
         </div>
 
         {/* Chart Body */}
@@ -230,7 +212,7 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
               />
               <Bar
                 yAxisId="revenue"
-                dataKey="gross_revenue"
+                dataKey="gross_revenue_realized"
                 name="Faturamento Bruto"
                 fill="#3483FA"
                 radius={[4, 4, 0, 0]}
@@ -240,7 +222,7 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
                 yAxisId="revenue"
                 dataKey="net_revenue"
                 name="Receita Líquida (Total BRL)"
-                fill="#10B981"
+                fill="#00A650"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={36}
               />
@@ -249,9 +231,9 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
                 type="monotone"
                 dataKey="realized_orders"
                 name="Pedidos Realizados"
-                stroke="#F59E0B"
+                stroke="#E6A817"
                 strokeWidth={2.5}
-                dot={{ r: 3.5, fill: '#F59E0B', strokeWidth: 1.5, stroke: '#FFF' }}
+                dot={{ r: 3.5, fill: '#E6A817', strokeWidth: 1.5, stroke: '#FFF' }}
                 activeDot={{ r: 5 }}
               />
             </ComposedChart>
@@ -259,44 +241,44 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
         </div>
 
         {/* Summary Footer Strip for Visual & Analytical Balance */}
-        <div className="mt-3 grid grid-cols-1 gap-2.5 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-800/40">
-          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs dark:bg-slate-900/60">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="mt-3 grid grid-cols-1 gap-2.5 rounded-lg border border-[#F5F5F5] bg-[#F5F5F5]/70 p-2.5 text-xs sm:grid-cols-3">
+          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#666]">
               Pico de Receita Líquida
             </span>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
-              <span className="font-bold text-slate-900 dark:text-white">
+              <span className="font-bold text-[#333]">
                 {peakPeriod ? peakPeriod.label : '—'}
               </span>
-              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                {peakPeriod ? formatCurrencyBRL(peakPeriod.net_revenue) : 'R$ 0,00'}
+              <span className="font-mono font-bold text-[#00A650]">
+                {peakPeriod ? formatCurrencyBRL(peakPeriod.net_revenue) : formatCurrencyBRL(0)}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs dark:bg-slate-900/60">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#666]">
               Média Líquida / Período
             </span>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] text-[#666]">
                 {formatIntegerBR(data.length)} período(s)
               </span>
-              <span className="font-mono font-bold text-ml-blue dark:text-blue-400">
+              <span className="font-mono font-bold text-ml-blue">
                 {formatCurrencyBRL(avgNetPerPeriod)}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs dark:bg-slate-900/60">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col justify-between rounded-md bg-white px-3 py-2 shadow-2xs">
+            <span className="text-[11px] font-medium text-[#666]">
               Volume Acumulado
             </span>
             <div className="mt-0.5 flex items-baseline justify-between gap-2">
-              <span className="font-semibold text-slate-900 dark:text-white">
+              <span className="font-semibold text-[#333]">
                 {formatIntegerBR(totalRealizedOrders)} pedidos
               </span>
-              <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+              <span className="font-mono text-[11px] font-semibold text-[#A6600A]">
                 {formatIntegerBR(totalUnits)} unid.
               </span>
             </div>

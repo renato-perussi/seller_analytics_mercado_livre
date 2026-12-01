@@ -266,7 +266,6 @@ def load_sales_dataframe(source: Path | str | bytes = DEFAULT_CSV_PATH) -> pd.Da
     df["cancellation_amount"] = cancel_mag
     df["cancellation_deduction"] = np.where(cancel_mag == 0.0, 0.0, -cancel_mag)
     df["net_revenue"] = total_brl.round(2)
-    df["total_brl"] = df["net_revenue"]
     df["unit_price"] = unit_price.round(2)
 
     # Rule 3: Status & revenue recognition flags
@@ -278,8 +277,6 @@ def load_sales_dataframe(source: Path | str | bytes = DEFAULT_CSV_PATH) -> pd.Da
         | df["has_closed_claim"]
         | df["has_open_claim"]
     ).astype(bool)
-    df["realized_product_revenue"] = np.where(df["is_realized"], df["product_revenue"], 0.0)
-
     # Rule 5: Listing vs. SKU hierarchy and flavor derivation
     df["sku"] = raw_df["SKU"].astype(str).str.strip()
     df["listing_id"] = raw_df["# de anúncio"].astype(str).str.strip()

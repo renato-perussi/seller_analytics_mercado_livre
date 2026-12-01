@@ -12,6 +12,7 @@ from backend.app.data_loader import (
     DatasetStore,
     derive_flavor,
     load_sales_dataframe,
+    parse_units,
 )
 
 
@@ -32,7 +33,6 @@ def test_dataset_row_count_and_columns(sales_df: pd.DataFrame) -> None:
         "is_bundle",
         "units",
         "product_revenue",
-        "realized_product_revenue",
         "shipping_revenue",
         "sale_fee",
         "sale_fee_deduction",
@@ -41,7 +41,6 @@ def test_dataset_row_count_and_columns(sales_df: pd.DataFrame) -> None:
         "cancellation_amount",
         "cancellation_deduction",
         "net_revenue",
-        "total_brl",
         "is_ad_sale",
         "sku",
         "listing_id",
@@ -122,11 +121,11 @@ def test_rule_3_status_and_revenue_recognition(sales_df: pd.DataFrame) -> None:
     assert bool(mediation_row["is_canceled"]) is False
     assert bool(mediation_row["is_mediation"]) is True
     assert mediation_row["net_revenue"] == pytest.approx(38.41)
-    assert mediation_row["realized_product_revenue"] == pytest.approx(49.90)
+    assert mediation_row["product_revenue"] == pytest.approx(49.90)
 
     canceled = sales_df[sales_df["status"] == "Cancelada pelo comprador"]
     assert (canceled["net_revenue"] == 0.0).all()
-    assert (canceled["realized_product_revenue"] == 0.0).all()
+    assert canceled["is_realized"].sum() == 0
     assert (canceled["product_revenue"] > 0.0).all()
     assert (canceled["cancellation_amount"] > 0.0).all()
 
@@ -190,6 +189,24 @@ def test_csv_validation_errors() -> None:
     header_only = DEFAULT_CSV_PATH.read_text(encoding="utf-8").splitlines()[0] + "\n"
     with pytest.raises(CSVValidationError, match="no data rows"):
         load_sales_dataframe(header_only.encode("utf-8"))
+
+
+def test_parse_units_rejects_invalid_values() -> None:
+    """Verify parse_units accepts float-formatted positives and rejects the rest."""
+    assert parse_units("2.0") == 2
+    assert parse_units(3) == 3
+    for invalid in ["0", "0.0", "-1", "abc", "", None]:
+        with pytest.raises(CSVValidationError, match="Unidades"):
+            parse_units(invalid)
+
+
+def test_state_code_falls_back_for_unknown_states() -> None:
+    """Verify states outside the UF map fall back to the uppercased first two letters."""
+    raw_text = DEFAULT_CSV_PATH.read_text(encoding="utf-8").replace("São Paulo", "Atlantis")
+    df = load_sales_dataframe(raw_text.encode("utf-8"))
+    atlantic = df[df["state"] == "Atlantis"]
+    assert len(atlantic) > 0
+    assert (atlantic["state_code"] == "AT").all()
 
 
 def test_dataset_store_upload_and_reset() -> None:

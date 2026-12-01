@@ -116,12 +116,12 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
   }
 
   const inputBaseClass =
-    'w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs font-medium text-slate-800 transition-colors focus:border-ml-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-ml-blue/20 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:border-ml-blue dark:focus:bg-slate-800';
+    'w-full rounded border border-[#BDBDBD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#333] transition-colors focus:border-ml-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-ml-blue/50';
 
   return (
     <section
       aria-label="Barra global de filtros"
-      className="mb-6 rounded-xl border border-slate-200/90 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-surface-dark-card"
+      className="mb-6 rounded border border-[#E0E0E0] bg-white p-4 shadow-card"
     >
       {/* Top Row: Search + Date Bounds + Reset */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
@@ -129,7 +129,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="sm:col-span-2 lg:col-span-4">
           <label
             htmlFor="filter-search"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Search className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Buscar pedido, cliente, SKU ou produto
@@ -148,7 +148,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
                 type="button"
                 onClick={() => onUpdateFilter('search', '')}
                 aria-label="Limpar busca textual"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#999] hover:text-[#666]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -160,7 +160,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-2">
           <label
             htmlFor="filter-start-date"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Calendar className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Data inicial
@@ -180,7 +180,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-2">
           <label
             htmlFor="filter-end-date"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Calendar className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Data final
@@ -200,7 +200,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-2">
           <label
             htmlFor="filter-state"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <MapPin className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Estado / UF
@@ -224,7 +224,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-2">
           <label
             htmlFor="filter-ads"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Megaphone className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Canal / Publicidade
@@ -250,7 +250,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-4">
           <label
             htmlFor="filter-sku"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Package className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Produto / SKU (Sabor)
@@ -280,7 +280,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-4">
           <label
             htmlFor="filter-listing"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Tag className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Anúncio MLB (# de anúncio)
@@ -315,7 +315,7 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
         <div className="lg:col-span-2">
           <label
             htmlFor="filter-status"
-            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#666]"
           >
             <Filter className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Status da Venda
@@ -344,10 +344,10 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
             type="button"
             disabled={!hasActiveFilters}
             onClick={onResetFilters}
-            className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex w-full items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-all ${
               hasActiveFilters
                 ? 'bg-ml-blue text-white shadow-sm hover:bg-ml-blue-hover focus:outline-none focus:ring-2 focus:ring-ml-blue/40'
-                : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-600'
+                : 'cursor-not-allowed border border-[#E0E0E0] bg-[#F5F5F5] text-[#999]'
             }`}
           >
             <FilterX className="h-3.5 w-3.5" aria-hidden="true" />
@@ -358,14 +358,14 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
 
       {/* Active Filter Chips Row */}
       {activeChips.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F5F5F5] pt-3">
+          <span className="text-[11px] font-semibold text-[#666]">
             Filtros ativos:
           </span>
           {activeChips.map((chip) => (
             <span
               key={chip.key}
-              className="inline-flex items-center gap-1.5 rounded-full border border-ml-blue/25 bg-ml-blue-light px-2.5 py-0.5 text-xs font-medium text-ml-navy dark:border-ml-blue/40 dark:bg-ml-blue/15 dark:text-blue-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ml-blue bg-white px-2.5 py-0.5 text-xs font-medium text-ml-blue"
             >
               <span>{chip.label}</span>
               <button

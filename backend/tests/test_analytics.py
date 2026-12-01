@@ -40,8 +40,8 @@ def test_kpis_exact_reconciliation(sales_df: pd.DataFrame) -> None:
     assert kpis.units_sold == 111
 
     assert kpis.net_revenue == pytest.approx(9040.83)
-    assert kpis.gross_revenue == pytest.approx(12114.22)
-    assert kpis.gross_product_revenue_all == pytest.approx(12823.28)
+    assert kpis.gross_revenue_realized == pytest.approx(12114.22)
+    assert kpis.gross_revenue_all == pytest.approx(12823.28)
     assert kpis.shipping_revenue == pytest.approx(531.83)
     assert kpis.sale_fees == pytest.approx(1657.06)
     assert kpis.shipping_fees == pytest.approx(1948.16)
@@ -51,7 +51,7 @@ def test_kpis_exact_reconciliation(sales_df: pd.DataFrame) -> None:
 
     # Realized revenue reconciliation to the exact cent
     realized_net = round(
-        kpis.gross_revenue + kpis.shipping_revenue - kpis.sale_fees - kpis.shipping_fees,
+        kpis.gross_revenue_realized + kpis.shipping_revenue - kpis.sale_fees - kpis.shipping_fees,
         2,
     )
     assert realized_net == pytest.approx(kpis.net_revenue, abs=1e-2)
@@ -72,7 +72,7 @@ def test_financial_breakdown_waterfall_reconciles_to_cent(sales_df: pd.DataFrame
     assert len(steps) == 6
 
     step_map = {s.key: s for s in steps}
-    assert step_map["gross_product_revenue"].value == pytest.approx(12823.28)
+    assert step_map["gross_revenue_all"].value == pytest.approx(12823.28)
     assert step_map["shipping_revenue"].value == pytest.approx(604.59)
     assert step_map["sale_fees"].value == pytest.approx(-1742.16)
     assert step_map["shipping_fees"].value == pytest.approx(-2101.72)
@@ -94,7 +94,7 @@ def test_time_series_monthly_and_weekly_totals(sales_df: pd.DataFrame) -> None:
     assert monthly[-1].label == "Set/23"
 
     assert round(sum(p.net_revenue for p in monthly), 2) == pytest.approx(9040.83)
-    assert round(sum(p.gross_revenue for p in monthly), 2) == pytest.approx(12114.22)
+    assert round(sum(p.gross_revenue_realized for p in monthly), 2) == pytest.approx(12114.22)
     assert sum(p.orders for p in monthly) == 99
     assert sum(p.realized_orders for p in monthly) == 95
     assert sum(p.canceled_orders for p in monthly) == 4
@@ -114,15 +114,19 @@ def test_sku_and_listing_rankings(sales_df: pd.DataFrame) -> None:
     assert len(listing_ranking) == 10
 
     assert round(sum(item.net_revenue for item in sku_ranking), 2) == pytest.approx(9040.83)
-    assert round(sum(item.gross_revenue for item in sku_ranking), 2) == pytest.approx(12114.22)
+    assert round(sum(item.gross_revenue_realized for item in sku_ranking), 2) == pytest.approx(
+        12114.22
+    )
     assert sum(item.units for item in sku_ranking) == 111
 
     assert round(sum(item.net_revenue for item in listing_ranking), 2) == pytest.approx(9040.83)
-    assert round(sum(item.gross_revenue for item in listing_ranking), 2) == pytest.approx(12114.22)
+    assert round(sum(item.gross_revenue_realized for item in listing_ranking), 2) == pytest.approx(
+        12114.22
+    )
 
     # Top SKU should be CREAMONO-GROWTH-250G
     assert sku_ranking[0].sku == "CREAMONO-GROWTH-250G"
-    assert sku_ranking[0].orders == 38
+    assert sku_ranking[0].realized_orders == 38
     assert sku_ranking[0].canceled_orders == 2
 
     # Check Peanut Chocotine flavor in SKU ranking
@@ -148,12 +152,12 @@ def test_state_ads_and_status_breakdowns(sales_df: pd.DataFrame) -> None:
     assert len(ads) == 2
     assert {a.segment for a in ads} == {"Com Publicidade (Ads)", "Orgânico"}
     assert round(sum(a.net_revenue for a in ads), 2) == pytest.approx(9040.83)
-    assert sum(a.orders for a in ads) == 95
+    assert sum(a.realized_orders for a in ads) == 95
 
     statuses = compute_status_breakdown(sales_df)
     assert len(statuses) == 3
     assert sum(s.orders for s in statuses) == 99
-    assert round(sum(s.gross_product_revenue for s in statuses), 2) == pytest.approx(12823.28)
+    assert round(sum(s.gross_revenue_all for s in statuses), 2) == pytest.approx(12823.28)
     assert round(sum(s.net_revenue for s in statuses), 2) == pytest.approx(9040.83)
 
 
@@ -184,6 +188,45 @@ def test_filtering_and_search(sales_df: pd.DataFrame) -> None:
     search_df = apply_filters(sales_df, DashboardFilterParams(search="2000004826452531"))
     assert len(search_df) == 1
     assert search_df.iloc[0]["sku"] == "PEANUT-CHOCOTINE-600G"
+
+
+def test_time_series_daily_granularity_reconciles(sales_df: pd.DataFrame) -> None:
+    """Verify day granularity uses YYYY-MM-DD periods and sums to dataset totals."""
+    daily = compute_time_series(sales_df, granularity="day")
+    assert len(daily) > 8
+    assert daily[0].period == "2023-01-24"
+    assert daily[0].label == "24/01/2023"
+    assert round(sum(p.net_revenue for p in daily), 2) == pytest.approx(9040.83)
+    assert round(sum(p.gross_revenue_realized for p in daily), 2) == pytest.approx(12114.22)
+    assert sum(p.orders for p in daily) == 99
+
+
+def test_inactive_filter_values_are_ignored(sales_df: pd.DataFrame) -> None:
+    """Verify '', 'all', 'todos/todas' (any case) disable state/sku/listing/status filters."""
+    for inactive in ["", "all", "ALL", "todos", "Todas", "  all  "]:
+        assert len(apply_filters(sales_df, DashboardFilterParams(state=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(sku=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(listing_id=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(status=inactive))) == 99
+
+
+def test_pagination_clamps_and_invalid_sort_falls_back(sales_df: pd.DataFrame) -> None:
+    """Verify page/page_size clamping, out-of-range pages, and invalid sort fallback."""
+    page_zero = get_paginated_orders(sales_df, DashboardFilterParams(), page=0)
+    assert page_zero.page == 1
+    assert len(page_zero.items) == 20
+
+    huge_page = get_paginated_orders(sales_df, DashboardFilterParams(), page_size=500)
+    assert huge_page.page_size == 200
+    assert len(huge_page.items) == 99
+
+    beyond = get_paginated_orders(sales_df, DashboardFilterParams(), page=999, page_size=20)
+    assert beyond.total == 99
+    assert beyond.total_pages == 5
+    assert beyond.items == []
+
+    fallback = get_paginated_orders(sales_df, DashboardFilterParams(), sort_by="nonexistent_column")
+    assert fallback.sort_by == "sale_date"
 
 
 def test_available_filters_and_paginated_orders(sales_df: pd.DataFrame) -> None:

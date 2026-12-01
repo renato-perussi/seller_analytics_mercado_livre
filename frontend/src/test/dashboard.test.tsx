@@ -56,8 +56,8 @@ describe('pt-BR Formatting Utilities', () => {
 describe('Executive KPI Cards (Level 1)', () => {
   const sampleKpis: DashboardKPIs = {
     net_revenue: 9040.83,
-    gross_revenue: 12118.5,
-    gross_product_revenue_all: 12520.2,
+    gross_revenue_realized: 12118.5,
+    gross_revenue_all: 12520.2,
     shipping_revenue: 251.98,
     sale_fees: 1384.22,
     shipping_fees: 1945.43,
@@ -83,20 +83,20 @@ describe('Executive KPI Cards (Level 1)', () => {
   it('renders all 5 executive KPI cards with exact pt-BR values', () => {
     render(<KpiSection kpis={sampleKpis} />);
 
-    expect(screen.getByText('Receita Líquida Realizada')).toBeInTheDocument();
+    expect(screen.getByText('Receita líquida')).toBeInTheDocument();
     expect(screen.getByText('R$ 9.040,83')).toBeInTheDocument();
     expect(screen.getByText(/Margem Líquida: 74,6%/)).toBeInTheDocument();
 
-    expect(screen.getByText('Faturamento Bruto Realizado')).toBeInTheDocument();
+    expect(screen.getByText('Faturamento bruto')).toBeInTheDocument();
     expect(screen.getByText('R$ 94,18')).toBeInTheDocument();
 
     expect(screen.getByText('Pedidos Realizados')).toBeInTheDocument();
     expect(screen.getByText(/102 unidades entregues/)).toBeInTheDocument();
 
-    expect(screen.getByText('Tarifas ML & Custo de Frete')).toBeInTheDocument();
+    expect(screen.getByText('Tarifas ML')).toBeInTheDocument();
     expect(screen.getByText('-R$ 3.329,65')).toBeInTheDocument();
 
-    expect(screen.getByText('Prazo Médio de Entrega')).toBeInTheDocument();
+    expect(screen.getByText('Prazo de entrega')).toBeInTheDocument();
     expect(screen.getByText('7,1')).toBeInTheDocument();
   });
 });
@@ -187,7 +187,6 @@ describe('StatusBadge & GlobalFilterBar & OrderDetailModal', () => {
       cancellation_amount: 0.0,
       cancellation_deduction: 0.0,
       net_revenue: 92.09,
-      total_brl: 92.09,
       is_ad_sale: true,
       sku: 'PEANUT-CHOCOTINE-1KG',
       listing_id: 'MLB2787409678',

@@ -1,7 +1,8 @@
 # AGENTS.md
 
 ## Stack & Layout
-- Full-stack sales analytics: Python 3.12 + FastAPI + Pandas + Pydantic (`backend/app/`) and React 18 + Vite + TS + Tailwind + Recharts (`frontend/src/`). Source dataset `data/sales_2023.csv` (99 rows, UTF-8). Not a git repo.
+- Full-stack sales analytics: Python 3.12 + FastAPI + Pandas + Pydantic (`backend/app/`) and React 18 + Vite + TS + Tailwind + Recharts (`frontend/src/`). Source dataset `data/sales_2023.csv` (99 rows, UTF-8).
+- Git repo (`main` + feature branches; ex. `design` holds the ML design-system redesign with `design_system/` reference + `frontend/public/logo-ml.png`). Commit checkpoints before refactors.
 - Entrypoints: backend `backend.app.main:app`; frontend `frontend/src/main.tsx` → `App.tsx`. API base path `/api`; Vite dev server proxies `/api → http://127.0.0.1:8000`.
 - `backend/app/`: `main.py` (routes/CORS), `data_loader.py` (ingestion + in-memory `dataset_store`), `analytics.py` (pure filter/KPI functions), `schemas.py` (Pydantic). Tests mirror modules in `backend/tests/`.
 - **Language & Locale**: code, identifiers, API fields, tests, comments in English; UI copy, chart labels, formatting in `pt-BR` (`R$ 1.234,56`, `DD/MM/YYYY`).
