@@ -72,7 +72,7 @@ export const KpiSection: React.FC<KpiSectionProps> = ({ kpis }) => {
           <div className={ROW}>
             <span className={LABEL}>Bruto realizado</span>
             <span className={`${NUM} text-[#333]`}>
-              {formatCurrencyBRL(kpis.gross_revenue)}
+              {formatCurrencyBRL(kpis.gross_revenue_realized)}
             </span>
           </div>
         </div>
@@ -91,7 +91,7 @@ export const KpiSection: React.FC<KpiSectionProps> = ({ kpis }) => {
         </div>
 
         <div className="mt-3">
-          <p className={VALUE}>{formatCurrencyBRL(kpis.gross_revenue)}</p>
+          <p className={VALUE}>{formatCurrencyBRL(kpis.gross_revenue_realized)}</p>
           <p className="mt-1 flex items-baseline justify-between gap-2 text-xs text-[#666]">
             <span className="truncate">Frete comprador:</span>
             <span className="whitespace-nowrap font-semibold tabular-nums text-[#333]">

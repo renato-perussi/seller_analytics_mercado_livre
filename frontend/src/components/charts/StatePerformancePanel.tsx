@@ -45,7 +45,7 @@ const StateTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
           {st.state} ({st.state_code})
         </span>
         <span className="rounded bg-ml-blue-light px-1.5 py-0.5 font-mono text-[11px] font-bold text-ml-navy">
-          {formatPercentBR(st.share_pct)} da receita
+          {formatPercentBR(st.share_revenue_pct)} da receita
         </span>
       </div>
 
@@ -63,7 +63,7 @@ const StateTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Faturamento Bruto:
           </span>
           <span className="font-mono font-semibold text-[#333]">
-            {formatCurrencyBRL(st.gross_revenue)}
+            {formatCurrencyBRL(st.gross_revenue_realized)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
@@ -71,7 +71,7 @@ const StateTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Pedidos Realizados:
           </span>
           <span className="font-semibold text-[#333]">
-            {formatIntegerBR(st.orders)} ({formatIntegerBR(st.units)} unid.)
+            {formatIntegerBR(st.realized_orders)} ({formatIntegerBR(st.units)} unid.)
           </span>
         </div>
         <div className="my-1 border-t border-[#F5F5F5] pt-1">
@@ -271,20 +271,20 @@ export const StatePerformancePanel: React.FC<StatePerformancePanelProps> = ({
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#333]">
-                      {formatIntegerBR(st.orders)}
+                      {formatIntegerBR(st.realized_orders)}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#333]">
-                      {st.orders > 0
+                      {st.realized_orders > 0
                         ? `${formatDecimalBR(st.avg_delivery_days, 1)} d`
                         : '—'}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#A6600A]">
-                      {st.orders > 0
+                      {st.realized_orders > 0
                         ? formatCurrencyBRL(st.avg_shipping_fee)
                         : '—'}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#666]">
-                      {formatPercentBR(st.share_pct)}
+                      {formatPercentBR(st.share_revenue_pct)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right font-mono font-bold text-[#333]">
                       {formatCurrencyBRL(st.net_revenue)}

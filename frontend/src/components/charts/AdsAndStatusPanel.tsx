@@ -51,7 +51,7 @@ const AdsTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Faturamento Bruto:
           </span>
           <span className="font-mono font-semibold text-[#333]">
-            {formatCurrencyBRL(item.gross_revenue)}
+            {formatCurrencyBRL(item.gross_revenue_realized)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
@@ -83,7 +83,7 @@ const AdsTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Pedidos Realizados:
           </span>
           <span className="font-semibold text-[#333]">
-            {formatIntegerBR(item.orders)} ({formatPercentBR(item.share_orders_pct)})
+            {formatIntegerBR(item.realized_orders)} ({formatPercentBR(item.share_orders_pct)})
           </span>
         </div>
       </div>
@@ -193,7 +193,7 @@ export const AdsAndStatusPanel: React.FC<AdsAndStatusPanelProps> = ({
                           Pedidos Realizados
                         </span>
                         <p className="font-mono text-sm font-bold text-[#333]">
-                          {formatIntegerBR(seg.orders)}{' '}
+                          {formatIntegerBR(seg.realized_orders)}{' '}
                           <span className="text-[11px] font-normal text-[#666]">
                             ({formatPercentBR(seg.share_orders_pct)})
                           </span>
@@ -249,7 +249,7 @@ export const AdsAndStatusPanel: React.FC<AdsAndStatusPanelProps> = ({
                   <Tooltip content={<AdsTooltip />} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar
-                    dataKey="gross_revenue"
+                    dataKey="gross_revenue_realized"
                     name="Faturamento Bruto"
                     fill="#3483FA"
                     radius={[4, 4, 0, 0]}
@@ -335,7 +335,7 @@ export const AdsAndStatusPanel: React.FC<AdsAndStatusPanelProps> = ({
                       Unidades: <strong className="text-[#333]">{formatIntegerBR(item.units)}</strong>
                     </span>
                     <span>
-                      Rec. Produtos: <strong className="font-mono text-[#333]">{formatCurrencyBRL(item.gross_product_revenue)}</strong>
+                      Rec. Produtos: <strong className="font-mono text-[#333]">{formatCurrencyBRL(item.gross_revenue_all)}</strong>
                     </span>
                     <span>
                       Líquido: <strong className="font-mono text-[#00A650]">{formatCurrencyBRL(item.net_revenue)}</strong>

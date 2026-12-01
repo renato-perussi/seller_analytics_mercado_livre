@@ -38,9 +38,9 @@ interface ChartRow {
   listingId: string;
   flavorOrSkus: string;
   net_revenue: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   units: number;
-  orders: number;
+  realized_orders: number;
   net_margin_pct: number;
   share_revenue_pct: number;
 }
@@ -80,7 +80,7 @@ const ProductTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Faturamento Bruto:
           </span>
           <span className="font-semibold text-[#333]">
-            {formatCurrencyBRL(item.gross_revenue)}
+            {formatCurrencyBRL(item.gross_revenue_realized)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
@@ -96,7 +96,7 @@ const ProductTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
             Volume Vendido:
           </span>
           <span className="font-semibold text-[#333]">
-            {formatIntegerBR(item.units)} unid. ({formatIntegerBR(item.orders)} ped.)
+            {formatIntegerBR(item.units)} unid. ({formatIntegerBR(item.realized_orders)} ped.)
           </span>
         </div>
       </div>
@@ -134,9 +134,9 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
           listingId: item.listing_id,
           flavorOrSkus: `Sabor: ${item.flavor}`,
           net_revenue: item.net_revenue,
-          gross_revenue: item.gross_revenue,
+          gross_revenue_realized: item.gross_revenue_realized,
           units: item.units,
-          orders: item.orders,
+          realized_orders: item.realized_orders,
           net_margin_pct: item.net_margin_pct,
           share_revenue_pct: item.share_revenue_pct,
         }))
@@ -149,9 +149,9 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
           listingId: item.listing_id,
           flavorOrSkus: `${item.sku_count} variante(s): ${item.skus.join(', ')}`,
           net_revenue: item.net_revenue,
-          gross_revenue: item.gross_revenue,
+          gross_revenue_realized: item.gross_revenue_realized,
           units: item.units,
-          orders: item.orders,
+          realized_orders: item.realized_orders,
           net_margin_pct: item.net_margin_pct,
           share_revenue_pct: item.share_revenue_pct,
         }));
@@ -303,7 +303,7 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                               {row.id}
                             </span>
                             <span className="rounded bg-[#F5F5F5] px-1.5 py-0.5 text-[10px] font-medium text-[#666]">
-                              {mode === 'sku' ? row.flavorOrSkus : `${row.orders} ped.`}
+                              {mode === 'sku' ? row.flavorOrSkus : `${row.realized_orders} ped.`}
                             </span>
                             {mode === 'sku' && (
                               <span className="font-mono text-[10px] text-[#999]">
@@ -321,7 +321,7 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
                       {formatIntegerBR(row.units)}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#666]">
-                      {formatCurrencyBRL(row.gross_revenue)}
+                      {formatCurrencyBRL(row.gross_revenue_realized)}
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 text-right">
                       <span className="rounded-full bg-[#EAF8E6] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#00A650]">

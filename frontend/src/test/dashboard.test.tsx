@@ -56,8 +56,8 @@ describe('pt-BR Formatting Utilities', () => {
 describe('Executive KPI Cards (Level 1)', () => {
   const sampleKpis: DashboardKPIs = {
     net_revenue: 9040.83,
-    gross_revenue: 12118.5,
-    gross_product_revenue_all: 12520.2,
+    gross_revenue_realized: 12118.5,
+    gross_revenue_all: 12520.2,
     shipping_revenue: 251.98,
     sale_fees: 1384.22,
     shipping_fees: 1945.43,

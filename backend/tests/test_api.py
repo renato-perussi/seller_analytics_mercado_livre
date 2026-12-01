@@ -65,8 +65,8 @@ def test_dashboard_endpoint_unfiltered_and_filtered(client: TestClient) -> None:
 
     kpis = data["kpis"]
     assert kpis["net_revenue"] == pytest.approx(9040.83)
-    assert kpis["gross_revenue"] == pytest.approx(12114.22)
-    assert kpis["gross_product_revenue_all"] == pytest.approx(12823.28)
+    assert kpis["gross_revenue_realized"] == pytest.approx(12114.22)
+    assert kpis["gross_revenue_all"] == pytest.approx(12823.28)
     assert kpis["total_orders"] == 99
     assert kpis["realized_orders"] == 95
     assert kpis["canceled_orders"] == 4

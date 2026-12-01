@@ -81,7 +81,7 @@ function getStepBarColor(step: FinancialBreakdownStep): string {
 
 function getShortStepName(key: string, label: string): string {
   switch (key) {
-    case 'gross_product_revenue':
+    case 'gross_revenue_all':
       return 'Rec. Produtos';
     case 'shipping_revenue':
       return 'Rec. Envio';

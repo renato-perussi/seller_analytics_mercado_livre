@@ -40,8 +40,8 @@ const SalesEvolutionTooltip: React.FC<CustomTooltipProps> = ({
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0].payload;
   const marginPct =
-    point.gross_revenue > 0
-      ? (point.net_revenue / point.gross_revenue) * 100
+    point.gross_revenue_realized > 0
+      ? (point.net_revenue / point.gross_revenue_realized) * 100
       : 0;
 
   return (
@@ -62,7 +62,7 @@ const SalesEvolutionTooltip: React.FC<CustomTooltipProps> = ({
             Faturamento Bruto:
           </span>
           <span className="font-semibold text-[#333]">
-            {formatCurrencyBRL(point.gross_revenue)}
+            {formatCurrencyBRL(point.gross_revenue_realized)}
           </span>
         </div>
 
@@ -212,7 +212,7 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
               />
               <Bar
                 yAxisId="revenue"
-                dataKey="gross_revenue"
+                dataKey="gross_revenue_realized"
                 name="Faturamento Bruto"
                 fill="#3483FA"
                 radius={[4, 4, 0, 0]}

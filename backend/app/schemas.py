@@ -74,8 +74,8 @@ class DashboardKPIs(BaseModel):
     """Executive KPI metrics for the filtered sales dataset."""
 
     net_revenue: float
-    gross_revenue: float
-    gross_product_revenue_all: float
+    gross_revenue_realized: float
+    gross_revenue_all: float
     shipping_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -103,7 +103,7 @@ class TimeSeriesPoint(BaseModel):
 
     period: str
     label: str
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -133,11 +133,11 @@ class SkuRankingItem(BaseModel):
     listing_id: str
     title: str
     flavor: str
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -153,11 +153,11 @@ class ListingRankingItem(BaseModel):
     title: str
     sku_count: int
     skus: list[str]
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -170,13 +170,13 @@ class StateBreakdownItem(BaseModel):
 
     state: str
     state_code: str
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
-    share_pct: float
+    share_revenue_pct: float
     avg_delivery_days: float
     avg_dispatch_days: float
     avg_shipping_fee: float
@@ -187,11 +187,11 @@ class AdsBreakdownItem(BaseModel):
 
     segment: str
     is_ad_sale: bool
-    orders: int
+    realized_orders: int
     total_orders: int
     canceled_orders: int
     units: int
-    gross_revenue: float
+    gross_revenue_realized: float
     net_revenue: float
     sale_fees: float
     shipping_fees: float
@@ -208,7 +208,7 @@ class StatusBreakdownItem(BaseModel):
     status: str
     orders: int
     units: int
-    gross_product_revenue: float
+    gross_revenue_all: float
     net_revenue: float
     share_orders_pct: float
 

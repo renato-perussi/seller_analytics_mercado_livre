@@ -66,8 +66,8 @@ export interface DashboardFilterState {
 
 export interface DashboardKPIs {
   net_revenue: number;
-  gross_revenue: number;
-  gross_product_revenue_all: number;
+  gross_revenue_realized: number;
+  gross_revenue_all: number;
   shipping_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -93,7 +93,7 @@ export interface DashboardKPIs {
 export interface TimeSeriesPoint {
   period: string;
   label: string;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -119,11 +119,11 @@ export interface SkuRankingItem {
   listing_id: string;
   title: string;
   flavor: string;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -137,11 +137,11 @@ export interface ListingRankingItem {
   title: string;
   sku_count: number;
   skus: string[];
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -152,13 +152,13 @@ export interface ListingRankingItem {
 export interface StateBreakdownItem {
   state: string;
   state_code: string;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
-  share_pct: number;
+  share_revenue_pct: number;
   avg_delivery_days: number;
   avg_dispatch_days: number;
   avg_shipping_fee: number;
@@ -167,11 +167,11 @@ export interface StateBreakdownItem {
 export interface AdsBreakdownItem {
   segment: string;
   is_ad_sale: boolean;
-  orders: number;
+  realized_orders: number;
   total_orders: number;
   canceled_orders: number;
   units: number;
-  gross_revenue: number;
+  gross_revenue_realized: number;
   net_revenue: number;
   sale_fees: number;
   shipping_fees: number;
@@ -186,7 +186,7 @@ export interface StatusBreakdownItem {
   status: string;
   orders: number;
   units: number;
-  gross_product_revenue: number;
+  gross_revenue_all: number;
   net_revenue: number;
   share_orders_pct: number;
 }
