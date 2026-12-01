@@ -4,8 +4,11 @@
 - Full-stack sales analytics: Python 3.12 + FastAPI + Pandas + Pydantic (`backend/app/`) and React 18 + Vite + TS + Tailwind + Recharts (`frontend/src/`). Source dataset `data/sales_2023.csv` (99 rows, UTF-8).
 - Git repo (`main` + feature branches; ex. `design` holds the ML design-system redesign with `design_system/` reference + `frontend/public/logo-ml.png`). Commit checkpoints before refactors.
 - Entrypoints: backend `backend.app.main:app`; frontend `frontend/src/main.tsx` → `App.tsx`. API base path `/api`; Vite dev server proxies `/api → http://127.0.0.1:8000`.
-- `backend/app/`: `main.py` (routes/CORS), `data_loader.py` (ingestion + in-memory `dataset_store`), `analytics.py` (pure filter/KPI functions), `schemas.py` (Pydantic). Tests mirror modules in `backend/tests/`.
+- `backend/app/`: `main.py` (routes/CORS), `data_loader.py` (ingestion + in-memory `dataset_store`), `analytics.py` (pure filter/KPI functions, `_summarize_group` shared by rankings), `schemas.py` (Pydantic). Tests mirror modules in `backend/tests/` (30 tests).
 - **Language & Locale**: code, identifiers, API fields, tests, comments in English; UI copy, chart labels, formatting in `pt-BR` (`R$ 1.234,56`, `DD/MM/YYYY`).
+- **Design system (light mode only, no `dark:`)**: tokens in `design_system/design-system.html`, Tailwind `ml-*` colors, official logo at `frontend/public/logo-ml.png`. Shared chart colors in `frontend/src/utils/chart-theme.ts`, `calcNetShipping` in `utils/finance.ts`, pill toggles via `SegmentedControl` (with `aria-pressed`).
+- **API field names (renamed)**: `gross_revenue_realized` (realized only), `gross_revenue_all` (everything), `realized_orders` (rankings/breakdowns paired with `total_orders`), `share_revenue_pct`. `TimeSeriesPoint.orders` and `StatusBreakdownItem.orders` still mean totals.
+- **No import/export in the UI**: `POST /api/upload|reset` exist (tested) but have no buttons; frontend `api/client.ts` has no upload/export helpers.
 
 ## Commands (repo root; always `.venv` binaries, never system Python)
 - **Prod install**: `.venv/bin/pip install -r requirements.txt` (fastapi, uvicorn, pandas, pydantic, python-multipart).
@@ -13,7 +16,8 @@
 - **Verify (in order)**: `.venv/bin/ruff check .` → `.venv/bin/ruff format --check .` → `.venv/bin/pytest` (ruff: line-length 100, py312; pytest: `pythonpath=["."]`, `testpaths=["backend/tests"]` — run from root).
 - **Single test**: `.venv/bin/pytest backend/tests/test_api.py -k "test_name"`.
 - **Serve**: `.venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000` + `cd frontend && npm run dev` (port 5173).
-- **Frontend**: `npm run typecheck`, `npm test` (vitest + jsdom, setup `src/test/setup.ts`), `npm run build` (`tsc -b && vite build`).
+- **Frontend**: `npm run typecheck`, `npm test` (vitest + jsdom: `dashboard.test.tsx` + `refactor.test.tsx`, 17 tests), `npm run build` (`tsc -b && vite build`).
+- **Deploy**: `docker compose up --build` (frontend Nginx `:5173` proxies `/api/` → `backend:8000`); `vercel.json` Services (vite frontend + fastapi backend, `/api/*` rewrites).
 
 ## Env & API Gotchas
 - `CORS_ALLOWED_ORIGINS` (backend, comma-separated; default `localhost`/`127.0.0.1` on 5173/4173). `VITE_API_BASE_URL` (frontend, default `""` = relative `/api` via Vite proxy; set to backend URL on split deploys).

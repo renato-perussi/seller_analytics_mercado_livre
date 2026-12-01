@@ -26,9 +26,9 @@ Painel analítico full-stack para performance comercial no Mercado Livre: ingest
 - **5 KPIs executivos:** Receita Líquida, Faturamento Bruto + ticket médio, Pedidos Realizados/Unidades + cancelamento, Tarifas ML + frete líquido, Prazo médio de entrega (exclui cancelados).
 - **Filtros globais:** período, UF, SKU/sabor, `# de anúncio` MLB, status, Ads vs. orgânico, busca textual (`N.º de venda`, cliente, SKU, título).
 - **Gráficos interativos (Recharts):** evolução mensal/semanal/diária, decomposição financeira conciliada ao centavo, ranking por SKU e por anúncio, UF x receita/prazo/frete, Ads vs. orgânico, distribuição por status.
-- **Tabela operacional:** ordenação, paginação (10/20/50/100), badges semânticos de status, modal de auditoria do pedido e exportação CSV.
-- **Upload de CSV:** `POST /api/upload` valida e carrega novo dataset em memória; `POST /api/reset` restaura `data/sales_2023.csv`.
-- **Dark mode**, formatação `pt-BR` e design system inspirado no Mercado Livre (`#FFE600` / `#2D3277` / `#3483FA`).
+- **Tabela operacional:** ordenação, paginação (10/20/50/100), badges semânticos de status e modal de auditoria do pedido (conciliação financeira, produto, logística).
+- **Upload de CSV via API:** `POST /api/upload` valida e carrega novo dataset em memória; `POST /api/reset` restaura `data/sales_2023.csv`. Sem botões de import/export na interface.
+- **Modo claro**, formatação `pt-BR` e design system do Mercado Livre (`#FFE600` / `#3483FA` / `#00A650` / `#F23D4F`, fonte Proxima Nova).
 
 ## Demo
 
@@ -110,8 +110,8 @@ cd frontend && npm run build && npm run preview
 - **Filtros globais no topo:** período, UF, SKU, anúncio MLB, status, Ads/orgânico, busca. `Limpar Filtros` restaura o dataset completo.
 - **Granularidade temporal:** Mensal / Semanal / Diário no gráfico de evolução.
 - **Clique para filtrar:** ranking (SKU/anúncio), tabela UF, cards Ads e cards de status aplicam filtro global.
-- **Tabela:** clique na linha para auditoria (tarifas, frete, conciliação); seletor de page-size e `Exportar CSV` no header exporta o filtro atual.
-- **Importar CSV:** botão `Importar CSV` no header (`POST /api/upload`); para voltar ao padrão use `POST /api/reset`.
+- **Tabela:** clique na linha para auditoria (tarifas, frete, conciliação); seletor de page-size; modal fecha no X, no Escape ou clicando fora.
+- **Importar/exportar CSV:** somente via API (`POST /api/upload`, `GET /api/orders` + serialização local) — a interface não tem esses botões.
 
 ## Configuração
 
@@ -142,7 +142,9 @@ Base: `http://127.0.0.1:8000` — docs interativas em `/docs` (Swagger) e `/redo
 | `POST` | `/api/upload` | Upload de CSV (`multipart`, campo `file`) |
 | `POST` | `/api/reset` / `/api/reset-dataset` | Restaura `data/sales_2023.csv` |
 
-Filtros `GET` (query, todos opcionais): `start_date`, `end_date` (`YYYY-MM-DD`), `state` (nome ou UF), `sku`, `listing_id`, `status`, `ad_sale` (`true`/`false`/`all`), `search`, `granularity` (`month`/`week`/`day`). `GET /api/orders` adiciona `page`, `page_size` (1–200), `sort_by`, `sort_dir` (`asc`/`desc`).
+Filtros `GET` (query, todos opcionais): `start_date`, `end_date` (`YYYY-MM-DD`), `state` (nome ou UF), `sku`, `listing_id`, `status`, `ad_sale` (`true`/`false`/`all`, mais variantes `sim`/`não`/`1`/`0`/`ads`/`organico`), `search`, `granularity` (`month`/`week`/`day`). `GET /api/orders` adiciona `page`, `page_size` (1–200), `sort_by`, `sort_dir` (`asc`/`desc`).
+
+Campos renomeados (contrato atual): `gross_revenue_realized` (só realizado), `gross_revenue_all` (tudo), `realized_orders` (nos rankings/breakdowns com par `total_orders`), `share_revenue_pct`.
 
 ```bash
 curl -s http://127.0.0.1:8000/api/health
@@ -161,10 +163,10 @@ Ordem oficial de verificação (`AGENTS.md`):
 
 | Comando | O que cobre |
 |---|---|
-| `.venv/bin/pytest` | 21 testes: `test_data_loader`, `test_analytics`, `test_api` |
+| `.venv/bin/pytest` | 30 testes: `test_data_loader`, `test_analytics`, `test_api` |
 | `.venv/bin/pytest backend/tests/test_api.py -k "test_dashboard"` | Subconjunto por nome |
 | `cd frontend && npm run typecheck` / `npm run build` | Tipos + build Vite |
-| `cd frontend && npm test` | Vitest |
+| `cd frontend && npm test` | Vitest (17 testes em 2 arquivos: formatação/componentes e refatoração) |
 
 ## Estrutura do Projeto
 
@@ -180,16 +182,19 @@ Ordem oficial de verificação (`AGENTS.md`):
 │   └── Dockerfile          # container Python 3.12 + Uvicorn
 ├── frontend/
 │   ├── src/
-│   │   ├── api/client.ts   # cliente tipado da API
-│   │   ├── components/     # Header, GlobalFilterBar, KpiSection, charts/, OrdersTable, OrderDetailModal
-│   │   ├── hooks/          # useDebouncedValue, useTheme
+│   │   ├── api/client.ts   # cliente tipado da API (+ buildFilterSearchParams exportado p/ testes)
+│   │   ├── components/     # Header, GlobalFilterBar, KpiSection, SegmentedControl, charts/, OrdersTable, OrderDetailModal
+│   │   ├── hooks/          # useDebouncedValue
 │   │   ├── types/          # DashboardFilterState, DashboardResponse...
-│   │   └── utils/          # formatCurrencyBRL, formatDateBR, formatPercentBR, exportOrdersToCsv
+│   │   ├── test/           # dashboard.test.tsx, refactor.test.tsx
+│   │   └── utils/          # formatters (pt-BR), finance (calcNetShipping), chart-theme (tokens DS)
 │   ├── Dockerfile          # multi-stage (Node build → Nginx)
 │   ├── nginx.conf          # SPA fallback + proxy reverso /api → backend:8000
 │   └── vite.config.ts      # proxy /api → 127.0.0.1:8000 (dev)
 ├── data/
 │   └── sales_2023.csv      # dataset padrão (99 linhas, UTF-8)
+├── design_system/          # referência do DS ML (design-system.html + assets/logo.png)
+├── frontend/public/logo-ml.png  # logo oficial servida em /logo-ml.png
 ├── docs/screenshots/       # screenshots do README
 ├── docker-compose.yml      # orquestração backend (:8000) + frontend (:5173)
 ├── .dockerignore           # exclusões de contexto Docker
@@ -215,7 +220,7 @@ Fonte: `data/sales_2023.csv` (99 pedidos). A ingestão (`data_loader.py`) trata 
 | Sintoma | Causa provável | Ação |
 |---|---|---|
 | Frontend vazio / `Failed to fetch` | Backend fora do ar ou proxy errado | Suba `uvicorn ... :8000` e confira `GET /api/health`; `vite.config.ts` aponta `/api → 127.0.0.1:8000` |
-| `Invalid 'ad_sale' query parameter` (400) | Valor fora de `true/false/all` | Use `ad_sale=all`, `true` ou `false` |
+| `Invalid 'ad_sale' query parameter` (400) | Valor fora dos aceitos | Use `true`/`false`/`all` (ou `sim`/`não`/`1`/`0`/`ads`/`organico`) |
 | `start_date cannot be later than end_date` (400) | Período invertido | Inverta as datas ou limpe filtros |
 | Upload rejeitado (400) | Extensão ≠ `.csv`, arquivo vazio, acima do limite ou schema inválido | Confira mensagem do `detail` e reexporte o CSV no padrão ML |
 | KPIs zerados após filtro | Combinação sem pedidos | `Limpar Filtros` ou amplie o período |
