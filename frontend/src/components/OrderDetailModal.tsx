@@ -20,6 +20,7 @@ import {
   formatDaysBR,
   formatIntegerBR,
 } from '../utils/formatters';
+import { calcNetShipping } from '../utils/finance';
 import { StatusBadge } from './StatusBadge';
 
 interface OrderDetailModalProps {
@@ -44,8 +45,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
   if (!order) return null;
 
-  const netShipping = Number(
-    (order.shipping_revenue + order.shipping_fee_deduction).toFixed(2),
+  const netShipping = calcNetShipping(
+    order.shipping_revenue,
+    order.shipping_fee_deduction,
   );
 
   return (

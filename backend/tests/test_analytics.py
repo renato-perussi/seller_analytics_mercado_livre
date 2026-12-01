@@ -186,6 +186,45 @@ def test_filtering_and_search(sales_df: pd.DataFrame) -> None:
     assert search_df.iloc[0]["sku"] == "PEANUT-CHOCOTINE-600G"
 
 
+def test_time_series_daily_granularity_reconciles(sales_df: pd.DataFrame) -> None:
+    """Verify day granularity uses YYYY-MM-DD periods and sums to dataset totals."""
+    daily = compute_time_series(sales_df, granularity="day")
+    assert len(daily) > 8
+    assert daily[0].period == "2023-01-24"
+    assert daily[0].label == "24/01/2023"
+    assert round(sum(p.net_revenue for p in daily), 2) == pytest.approx(9040.83)
+    assert round(sum(p.gross_revenue for p in daily), 2) == pytest.approx(12114.22)
+    assert sum(p.orders for p in daily) == 99
+
+
+def test_inactive_filter_values_are_ignored(sales_df: pd.DataFrame) -> None:
+    """Verify '', 'all', 'todos/todas' (any case) disable state/sku/listing/status filters."""
+    for inactive in ["", "all", "ALL", "todos", "Todas", "  all  "]:
+        assert len(apply_filters(sales_df, DashboardFilterParams(state=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(sku=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(listing_id=inactive))) == 99
+        assert len(apply_filters(sales_df, DashboardFilterParams(status=inactive))) == 99
+
+
+def test_pagination_clamps_and_invalid_sort_falls_back(sales_df: pd.DataFrame) -> None:
+    """Verify page/page_size clamping, out-of-range pages, and invalid sort fallback."""
+    page_zero = get_paginated_orders(sales_df, DashboardFilterParams(), page=0)
+    assert page_zero.page == 1
+    assert len(page_zero.items) == 20
+
+    huge_page = get_paginated_orders(sales_df, DashboardFilterParams(), page_size=500)
+    assert huge_page.page_size == 200
+    assert len(huge_page.items) == 99
+
+    beyond = get_paginated_orders(sales_df, DashboardFilterParams(), page=999, page_size=20)
+    assert beyond.total == 99
+    assert beyond.total_pages == 5
+    assert beyond.items == []
+
+    fallback = get_paginated_orders(sales_df, DashboardFilterParams(), sort_by="nonexistent_column")
+    assert fallback.sort_by == "sale_date"
+
+
 def test_available_filters_and_paginated_orders(sales_df: pd.DataFrame) -> None:
     """Verify filter metadata extraction and order table pagination/sorting."""
     filters = get_available_filters(sales_df)

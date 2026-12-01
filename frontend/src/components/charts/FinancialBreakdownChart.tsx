@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Equal, Scale } from 'lucide-react';
 import type { FinancialBreakdownStep } from '../../types/dashboard';
 import {
@@ -100,8 +101,8 @@ function getShortStepName(key: string, label: string): string {
 export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = ({
   steps,
 }) => {
-  const axisColor = '#999999';
-  const gridColor = '#EEEEEE';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const chartData = steps.map((step) => ({
     ...step,

@@ -218,7 +218,6 @@ class DashboardResponse(BaseModel):
 
     kpis: DashboardKPIs
     time_series: list[TimeSeriesPoint]
-    weekly_time_series: list[TimeSeriesPoint]
     financial_breakdown: list[FinancialBreakdownStep]
     sku_ranking: list[SkuRankingItem]
     listing_ranking: list[ListingRankingItem]
@@ -250,7 +249,6 @@ class OrderRecord(BaseModel):
     cancellation_amount: float
     cancellation_deduction: float
     net_revenue: float
-    total_brl: float
     is_ad_sale: bool
     sku: str
     listing_id: str
@@ -279,7 +277,6 @@ class OrdersResponse(BaseModel):
 
     items: list[OrderRecord]
     total: int
-    total_count: int
     page: int
     page_size: int
     total_pages: int

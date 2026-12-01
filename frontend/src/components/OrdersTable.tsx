@@ -12,6 +12,7 @@ import {
 import type {
   OrderRecord,
   OrdersResponse,
+  SortableOrderField,
   SortDirection,
 } from '../types/dashboard';
 import {
@@ -19,16 +20,17 @@ import {
   formatDaysBR,
   formatIntegerBR,
 } from '../utils/formatters';
+import { calcNetShipping } from '../utils/finance';
 import { StatusBadge } from './StatusBadge';
 
 interface OrdersTableProps {
   ordersData: OrdersResponse | null;
   isLoading: boolean;
-  sortBy: string;
+  sortBy: SortableOrderField;
   sortDir: SortDirection;
   page: number;
   pageSize: number;
-  onSortChange: (column: string) => void;
+  onSortChange: (column: SortableOrderField) => void;
   onPageChange: (newPage: number) => void;
   onPageSizeChange: (newSize: number) => void;
   onSelectOrder: (order: OrderRecord) => void;
@@ -53,7 +55,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
   const startIdx = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const endIdx = Math.min(total, page * pageSize);
 
-  const renderSortIcon = (columnKey: string) => {
+  const renderSortIcon = (columnKey: SortableOrderField) => {
     if (sortBy !== columnKey) {
       return (
         <ArrowUpDown
@@ -71,7 +73,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
 
   const sortableHeaderButton = (
     label: string,
-    columnKey: string,
+    columnKey: SortableOrderField,
     align: 'left' | 'right' | 'center' = 'left',
   ) => (
     <button
@@ -187,8 +189,9 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
             }`}
           >
             {items.map((order) => {
-              const netShipping = Number(
-                (order.shipping_revenue + order.shipping_fee_deduction).toFixed(2),
+              const netShipping = calcNetShipping(
+                order.shipping_revenue,
+                order.shipping_fee_deduction,
               );
 
               return (
@@ -267,12 +270,12 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({
                   <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#A6600A]">
                     {order.sale_fee > 0
                       ? formatCurrencyBRL(order.sale_fee_deduction)
-                      : 'R$ 0,00'}
+                      : formatCurrencyBRL(0)}
                   </td>
 
                   {/* Frete Líq. */}
                   <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[#A6600A]">
-                    {netShipping !== 0 ? formatCurrencyBRL(netShipping) : 'R$ 0,00'}
+                    {netShipping !== 0 ? formatCurrencyBRL(netShipping) : formatCurrencyBRL(0)}
                   </td>
 
                   {/* Líquido (Total BRL) */}

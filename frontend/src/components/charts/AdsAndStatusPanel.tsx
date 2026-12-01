@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { Megaphone, ShieldCheck, Sparkles } from 'lucide-react';
 import type {
   AdsBreakdownItem,
@@ -98,8 +99,8 @@ export const AdsAndStatusPanel: React.FC<AdsAndStatusPanelProps> = ({
   onSelectAdSale,
   onSelectStatus,
 }) => {
-  const axisColor = '#999999';
-  const gridColor = '#EEEEEE';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const handleSegmentClick = (isAdSale: boolean) => {
     const targetVal: AdSaleFilterValue = isAdSale ? 'true' : 'false';

@@ -9,7 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { DollarSign, MapPin, Truck } from 'lucide-react';
+import { SegmentedControl } from '../SegmentedControl';
 import type { StateBreakdownItem } from '../../types/dashboard';
 import {
   formatCompactCurrencyBRL,
@@ -110,8 +112,8 @@ export const StatePerformancePanel: React.FC<StatePerformancePanelProps> = ({
 }) => {
   const [metricView, setMetricView] = useState<StateViewMetric>('revenue');
 
-  const axisColor = '#999999';
-  const gridColor = '#EEEEEE';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const topStates = states.slice(0, 10);
 
@@ -141,36 +143,23 @@ export const StatePerformancePanel: React.FC<StatePerformancePanelProps> = ({
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Métrica geográfica exibida no gráfico"
-            className="inline-flex self-start rounded-lg border border-[#E0E0E0] bg-[#F5F5F5] p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setMetricView('revenue')}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                metricView === 'revenue'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-[#666] hover:text-[#333]'
-              }`}
-            >
-              <DollarSign className="h-3.5 w-3.5" aria-hidden="true" />
-              Receita Líquida
-            </button>
-            <button
-              type="button"
-              onClick={() => setMetricView('logistics')}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                metricView === 'logistics'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-[#666] hover:text-[#333]'
-              }`}
-            >
-              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-              Prazo Entrega (dias)
-            </button>
-          </div>
+          <SegmentedControl
+            ariaLabel="Métrica geográfica exibida no gráfico"
+            options={[
+              {
+                value: 'revenue' as StateViewMetric,
+                label: 'Receita Líquida',
+                icon: <DollarSign className="h-3 w-3" aria-hidden="true" />,
+              },
+              {
+                value: 'logistics' as StateViewMetric,
+                label: 'Prazo Entrega (dias)',
+                icon: <Truck className="h-3 w-3" aria-hidden="true" />,
+              },
+            ]}
+            value={metricView}
+            onChange={setMetricView}
+          />
         </div>
 
         {/* Horizontal Bar Chart */}

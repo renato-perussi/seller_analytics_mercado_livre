@@ -9,7 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { Layers, Package, Tag } from 'lucide-react';
+import { SegmentedControl } from '../SegmentedControl';
 import type { ListingRankingItem, SkuRankingItem } from '../../types/dashboard';
 import {
   formatCompactCurrencyBRL,
@@ -120,8 +122,8 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
 }) => {
   const [mode, setMode] = useState<RankingMode>('sku');
 
-  const axisColor = '#999999';
-  const gridColor = '#EEEEEE';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const rows: ChartRow[] =
     mode === 'sku'
@@ -184,36 +186,23 @@ export const ProductRankingPanel: React.FC<ProductRankingPanelProps> = ({
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Modo de agrupamento de produtos"
-            className="inline-flex self-start rounded-lg border border-[#E0E0E0] bg-[#F5F5F5] p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => setMode('sku')}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                mode === 'sku'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-[#666] hover:text-[#333]'
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              Por SKU ({skuRanking.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('listing')}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                mode === 'listing'
-                  ? 'bg-ml-blue text-white shadow-sm'
-                  : 'text-[#666] hover:text-[#333]'
-              }`}
-            >
-              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-              Por Anúncio MLB ({listingRanking.length})
-            </button>
-          </div>
+          <SegmentedControl
+            ariaLabel="Modo de agrupamento de produtos"
+            options={[
+              {
+                value: 'sku' as RankingMode,
+                label: `Por SKU (${skuRanking.length})`,
+                icon: <Layers className="h-3 w-3" aria-hidden="true" />,
+              },
+              {
+                value: 'listing' as RankingMode,
+                label: `Por Anúncio MLB (${listingRanking.length})`,
+                icon: <Tag className="h-3 w-3" aria-hidden="true" />,
+              },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
 
         {/* Horizontal Bar Chart */}

@@ -187,7 +187,6 @@ describe('StatusBadge & GlobalFilterBar & OrderDetailModal', () => {
       cancellation_amount: 0.0,
       cancellation_deduction: 0.0,
       net_revenue: 92.09,
-      total_brl: 92.09,
       is_ad_sale: true,
       sku: 'PEANUT-CHOCOTINE-1KG',
       listing_id: 'MLB2787409678',

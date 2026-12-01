@@ -26,6 +26,7 @@ import type {
   FiltersResponse,
   OrderRecord,
   OrdersResponse,
+  SortableOrderField,
   SortDirection,
 } from './types/dashboard';
 
@@ -56,7 +57,7 @@ export const App: React.FC = () => {
 
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
-  const [sortBy, setSortBy] = useState<string>('sale_date');
+  const [sortBy, setSortBy] = useState<SortableOrderField>('sale_date');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
 
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
@@ -206,7 +207,7 @@ export const App: React.FC = () => {
   }, [filterOptions]);
 
   const handleSortChange = useCallback(
-    (column: string) => {
+    (column: SortableOrderField) => {
       if (sortBy === column) {
         setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
       } else {

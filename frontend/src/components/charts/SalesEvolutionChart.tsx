@@ -10,7 +10,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../../utils/chart-theme';
 import { TrendingUp } from 'lucide-react';
+import { SegmentedControl } from '../SegmentedControl';
 import type { TimeGranularity, TimeSeriesPoint } from '../../types/dashboard';
 import {
   formatCompactCurrencyBRL,
@@ -120,8 +122,8 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
     { value: 'day', label: 'Diário' },
   ];
 
-  const axisColor = '#999999';
-  const gridColor = '#EEEEEE';
+  const axisColor = CHART_AXIS_COLOR;
+  const gridColor = CHART_GRID_COLOR;
 
   const peakPeriod =
     data.length > 0
@@ -161,30 +163,12 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
             </p>
           </div>
 
-          {/* Granularity Toggle */}
-          <div
-            role="group"
-            aria-label="Granularidade temporal do gráfico"
-            className="inline-flex self-start rounded-lg border border-[#E0E0E0] bg-[#F5F5F5] p-0.5"
-          >
-            {granularityOptions.map((opt) => {
-              const isActive = granularity === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => onChangeGranularity(opt.value)}
-                  className={`whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-ml-blue text-white shadow-sm'
-                      : 'text-[#666] hover:text-[#333]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel="Granularidade temporal do gráfico"
+            options={granularityOptions}
+            value={granularity}
+            onChange={onChangeGranularity}
+          />
         </div>
 
         {/* Chart Body */}
@@ -267,7 +251,7 @@ export const SalesEvolutionChart: React.FC<SalesEvolutionChartProps> = ({
                 {peakPeriod ? peakPeriod.label : '—'}
               </span>
               <span className="font-mono font-bold text-[#00A650]">
-                {peakPeriod ? formatCurrencyBRL(peakPeriod.net_revenue) : 'R$ 0,00'}
+                {peakPeriod ? formatCurrencyBRL(peakPeriod.net_revenue) : formatCurrencyBRL(0)}
               </span>
             </div>
           </div>

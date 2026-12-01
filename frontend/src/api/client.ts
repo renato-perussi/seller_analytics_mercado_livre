@@ -2,8 +2,8 @@ import type {
   DashboardFilterState,
   DashboardResponse,
   FiltersResponse,
-  HealthResponse,
   OrdersResponse,
+  SortableOrderField,
   SortDirection,
 } from '../types/dashboard';
 
@@ -36,7 +36,7 @@ async function handleJsonResponse<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-function buildFilterSearchParams(
+export function buildFilterSearchParams(
   filters: Partial<DashboardFilterState>,
   extraParams?: Record<string, string | number | undefined>,
 ): URLSearchParams {
@@ -71,11 +71,6 @@ function buildFilterSearchParams(
   return params;
 }
 
-export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/health`);
-  return handleJsonResponse<HealthResponse>(response);
-}
-
 export async function fetchFilters(): Promise<FiltersResponse> {
   const response = await fetch(`${API_BASE_URL}/api/filters`);
   return handleJsonResponse<FiltersResponse>(response);
@@ -93,7 +88,7 @@ export interface FetchOrdersOptions {
   filters: Partial<DashboardFilterState>;
   page?: number;
   pageSize?: number;
-  sortBy?: string;
+  sortBy?: SortableOrderField;
   sortDir?: SortDirection;
 }
 
