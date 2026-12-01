@@ -157,6 +157,9 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
                 tickLine={false}
                 axisLine={{ stroke: gridColor }}
                 interval={0}
+                angle={-18}
+                textAnchor="end"
+                height={48}
               />
               <YAxis
                 tickFormatter={formatCompactCurrencyBRL}
@@ -177,8 +180,8 @@ export const FinancialBreakdownChart: React.FC<FinancialBreakdownChartProps> = (
         </div>
 
         {/* Reconciliation Summary Table */}
-        <div className="mt-3 overflow-hidden rounded border border-[#F5F5F5]">
-          <table className="w-full text-left text-xs">
+        <div className="mt-3 overflow-x-auto rounded border border-[#F5F5F5]">
+          <table className="w-full min-w-[440px] text-left text-xs">
             <thead className="bg-[#F5F5F5] text-[11px] font-semibold text-[#666]">
               <tr>
                 <th className="px-2.5 py-1.5">Componente Financeiro</th>
