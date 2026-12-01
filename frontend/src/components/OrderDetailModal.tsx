@@ -50,35 +50,35 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#000]/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-order-title"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E0E0E0] bg-white shadow-[0_8px_24px_0_rgba(0,0,0,0.2)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Strip */}
         <div className="h-1.5 w-full bg-ml-yellow" />
 
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#E0E0E0] bg-white/95 px-6 py-4 backdrop-blur-sm">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-semibold text-[#666]">
                 Pedido N.º
               </span>
               <h2
                 id="modal-order-title"
-                className="font-mono text-base font-bold text-slate-900 dark:text-white"
+                className="font-mono text-base font-bold text-[#333]"
               >
                 #{order.order_id}
               </h2>
               <StatusBadge status={order.status} size="sm" showFullLabel />
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[#666]">
               Venda registrada em {order.sale_date_br} • {order.status_description}
             </p>
           </div>
@@ -87,7 +87,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar detalhes do pedido"
-            className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="rounded border border-[#E0E0E0] p-1.5 text-[#666] transition-colors hover:bg-[#F5F5F5] hover:text-[#333]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -96,13 +96,13 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         {/* Modal Content */}
         <div className="space-y-5 p-6">
           {/* Section 1: Financial Reconciliation */}
-          <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <section className="rounded border border-[#E0E0E0] bg-[#F5F5F5]/60 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+              <h3 className="flex items-center gap-2 text-xs font-bold text-[#333]">
                 <Receipt className="h-4 w-4 text-ml-blue" aria-hidden="true" />
                 Conciliação Financeira do Pedido (BRL)
               </h3>
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-xs text-[#666]">
                 {order.units} {order.units === 1 ? 'unidade' : 'unidades'} ×{' '}
                 {formatCurrencyBRL(order.unit_price)}
               </span>
@@ -110,58 +110,58 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
+                <span className="text-[#666]">
                   (+) Receita por produtos (BRL):
                 </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                <span className="font-mono font-semibold text-[#333]">
                   +{formatCurrencyBRL(order.product_revenue)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
+                <span className="text-[#666]">
                   (+) Receita por envio (BRL):
                 </span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                <span className="font-mono font-semibold text-[#333]">
                   +{formatCurrencyBRL(order.shipping_revenue)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
+                <span className="text-[#666]">
                   (−) Tarifa de venda e impostos:
                 </span>
-                <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
+                <span className="font-mono font-semibold text-[#A6600A]">
                   {formatCurrencyBRL(order.sale_fee_deduction)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-600 dark:text-slate-400">
+                <span className="text-[#666]">
                   (−) Tarifas de envio (Frete líquido:{' '}
                   {formatCurrencyBRL(netShipping)}):
                 </span>
-                <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
+                <span className="font-mono font-semibold text-[#A6600A]">
                   {formatCurrencyBRL(order.shipping_fee_deduction)}
                 </span>
               </div>
 
               {order.cancellation_amount > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-red-600 dark:text-red-400">
+                  <span className="text-[#F23D4F]">
                     (−) Cancelamentos e reembolsos (BRL):
                   </span>
-                  <span className="font-mono font-semibold text-red-600 dark:text-red-400">
+                  <span className="font-mono font-semibold text-[#F23D4F]">
                     {formatCurrencyBRL(order.cancellation_deduction)}
                   </span>
                 </div>
               )}
 
-              <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-2.5 text-sm font-bold dark:border-slate-700">
-                <span className="text-slate-900 dark:text-white">
+              <div className="mt-2 flex items-center justify-between border-t border-[#E0E0E0] pt-2.5 text-sm font-bold">
+                <span className="text-[#333]">
                   (=) Total Líquido Recebido (Total BRL):
                 </span>
-                <span className="font-mono text-base text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono text-base text-[#00A650]">
                   {formatCurrencyBRL(order.net_revenue)}
                 </span>
               </div>
@@ -170,124 +170,122 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
           {/* Section 2: Product, SKU & Channel Info */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <div className="rounded border border-[#E0E0E0] p-4">
+              <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#333]">
                 <Package className="h-4 w-4 text-ml-blue" aria-hidden="true" />
                 Produto, SKU & Anúncio
               </h3>
               <dl className="space-y-1.5 text-xs">
                 <div>
-                  <dt className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <dt className="text-[11px] text-[#666]">
                     Título do Anúncio
                   </dt>
-                  <dd className="font-semibold text-slate-900 dark:text-white">
+                  <dd className="font-semibold text-[#333]">
                     {order.listing_title}
                   </dd>
                 </div>
                 <div className="flex justify-between pt-1">
-                  <dt className="text-slate-500 dark:text-slate-400">SKU:</dt>
-                  <dd className="font-mono font-bold text-ml-blue dark:text-blue-400">
+                  <dt className="text-[#666]">SKU:</dt>
+                  <dd className="font-mono font-bold text-ml-blue">
                     {order.sku}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                  <dt className="text-[#666]">
                     # de Anúncio:
                   </dt>
-                  <dd className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  <dd className="font-mono font-semibold text-[#333]">
                     {order.listing_id} ({order.listing_type})
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                  <dt className="text-[#666]">
                     Sabor (via SKU):
                   </dt>
-                  <dd className="font-semibold text-slate-900 dark:text-white">
+                  <dd className="font-semibold text-[#333]">
                     {order.flavor}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                  <dt className="text-[#666]">
                     Variação (CSV):
                   </dt>
-                  <dd className="text-slate-700 dark:text-slate-300">
+                  <dd className="text-[#333]">
                     {order.variation}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                  <dt className="text-[#666]">
                     Canal de Venda:
                   </dt>
-                  <dd className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
-                    <Megaphone className="h-3 w-3 text-ml-blue" aria-hidden="true" />
-                    {order.is_ad_sale
-                      ? 'Com Publicidade (Mercado Ads)'
-                      : 'Orgânico'}
+                  <dd className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#333]">
+                    <Megaphone className="h-3 w-3 shrink-0 text-ml-blue" aria-hidden="true" />
+                    {order.is_ad_sale ? 'Com Publicidade (Ads)' : 'Orgânico'}
                   </dd>
                 </div>
               </dl>
             </div>
 
             {/* Section 3: Customer, Geography & Logistics */}
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+            <div className="rounded border border-[#E0E0E0] p-4">
+              <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#333]">
                 <Truck className="h-4 w-4 text-ml-blue" aria-hidden="true" />
                 Cliente, Destino & Logística
               </h3>
               <dl className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <dt className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                  <dt className="flex items-center gap-1 text-[#666]">
                     <User className="h-3 w-3" aria-hidden="true" />
                     ID do Cliente:
                   </dt>
-                  <dd className="font-mono font-semibold text-slate-900 dark:text-white">
+                  <dd className="font-mono font-semibold text-[#333]">
                     {order.customer_id}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                  <dt className="flex items-center gap-1 text-[#666]">
                     <MapPin className="h-3 w-3" aria-hidden="true" />
                     Estado / UF:
                   </dt>
-                  <dd className="font-semibold text-slate-900 dark:text-white">
+                  <dd className="font-semibold text-[#333]">
                     {order.state} ({order.state_code}) — {order.country}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                  <dt className="text-[#666]">
                     Forma de Entrega:
                   </dt>
-                  <dd className="font-medium text-slate-800 dark:text-slate-200">
+                  <dd className="font-medium text-[#333]">
                     {order.delivery_method}
                   </dd>
                 </div>
-                <div className="flex justify-between border-t border-slate-100 pt-1.5 dark:border-slate-800">
-                  <dt className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                <div className="flex justify-between border-t border-[#F5F5F5] pt-1.5">
+                  <dt className="flex items-center gap-1 text-[#666]">
                     <Calendar className="h-3 w-3" aria-hidden="true" />
                     Data a caminho:
                   </dt>
-                  <dd className="font-mono text-slate-800 dark:text-slate-200">
+                  <dd className="font-mono text-[#333]">
                     {order.is_canceled
                       ? 'Não enviado (Cancelado)'
                       : formatDateTimeBR(order.shipped_date)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                  <dt className="flex items-center gap-1 text-[#666]">
                     <Calendar className="h-3 w-3" aria-hidden="true" />
                     Data de entrega:
                   </dt>
-                  <dd className="font-mono text-slate-800 dark:text-slate-200">
+                  <dd className="font-mono text-[#333]">
                     {order.is_canceled
                       ? 'Não entregue (Cancelado)'
                       : formatDateTimeBR(order.delivered_date)}
                   </dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-slate-500 dark:text-slate-400">
+                <div>
+                  <dt className="text-[#666]">
                     Lead Time (Postagem / Trânsito / Total):
                   </dt>
-                  <dd className="font-mono font-bold text-sky-700 dark:text-sky-300">
+                  <dd className="mt-0.5 whitespace-nowrap font-mono font-bold text-[#333]">
                     {order.is_canceled
                       ? 'Excluído (Cancelado)'
                       : `${formatDaysBR(order.dispatch_days)} / ${formatDaysBR(
@@ -300,40 +298,40 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           </section>
 
           {/* Section 4: Claims & Mediation */}
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-800/30">
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#E0E0E0] bg-[#F5F5F5]/50 px-4 py-3 text-xs">
             <div className="flex items-center gap-2">
               {order.has_open_claim || order.in_mediation ? (
                 <ShieldAlert
-                  className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                  className="h-4 w-4 text-[#A6600A]"
                   aria-hidden="true"
                 />
               ) : order.has_closed_claim ? (
                 <Scale
-                  className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                  className="h-4 w-4 text-[#A6600A]"
                   aria-hidden="true"
                 />
               ) : (
                 <CheckCircle2
-                  className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                  className="h-4 w-4 text-[#00A650]"
                   aria-hidden="true"
                 />
               )}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-semibold text-[#333]">
                 Histórico de Reclamações e Mediação:
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full border border-[#E0E0E0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#333]">
                 Reclamação aberta: {order.has_open_claim ? 'Sim' : 'Não'}
               </span>
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full border border-[#E0E0E0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#333]">
                 Reclamação encerrada: {order.has_closed_claim ? 'Sim' : 'Não'}
               </span>
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full border border-[#E0E0E0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#333]">
                 Em mediação: {order.in_mediation ? 'Sim' : 'Não'}
               </span>
-              <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full border border-[#E0E0E0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#333]">
                 Pacote múltiplos itens:{' '}
                 {order.is_bundle ? `Sim (${formatIntegerBR(order.units)})` : 'Não'}
               </span>
@@ -341,9 +339,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           </section>
 
           {order.is_canceled && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="flex items-start gap-2 rounded-lg border border-[#E6A817]/40 bg-[#FFF3CD] p-3 text-xs text-[#A6600A]">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#A6600A]"
                 aria-hidden="true"
               />
               <span>

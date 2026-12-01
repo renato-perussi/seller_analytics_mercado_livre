@@ -83,20 +83,20 @@ describe('Executive KPI Cards (Level 1)', () => {
   it('renders all 5 executive KPI cards with exact pt-BR values', () => {
     render(<KpiSection kpis={sampleKpis} />);
 
-    expect(screen.getByText('Receita Líquida Realizada')).toBeInTheDocument();
+    expect(screen.getByText('Receita líquida')).toBeInTheDocument();
     expect(screen.getByText('R$ 9.040,83')).toBeInTheDocument();
     expect(screen.getByText(/Margem Líquida: 74,6%/)).toBeInTheDocument();
 
-    expect(screen.getByText('Faturamento Bruto Realizado')).toBeInTheDocument();
+    expect(screen.getByText('Faturamento bruto')).toBeInTheDocument();
     expect(screen.getByText('R$ 94,18')).toBeInTheDocument();
 
     expect(screen.getByText('Pedidos Realizados')).toBeInTheDocument();
     expect(screen.getByText(/102 unidades entregues/)).toBeInTheDocument();
 
-    expect(screen.getByText('Tarifas ML & Custo de Frete')).toBeInTheDocument();
+    expect(screen.getByText('Tarifas ML')).toBeInTheDocument();
     expect(screen.getByText('-R$ 3.329,65')).toBeInTheDocument();
 
-    expect(screen.getByText('Prazo Médio de Entrega')).toBeInTheDocument();
+    expect(screen.getByText('Prazo de entrega')).toBeInTheDocument();
     expect(screen.getByText('7,1')).toBeInTheDocument();
   });
 });

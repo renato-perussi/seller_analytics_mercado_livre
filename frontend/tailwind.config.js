@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: 'class',
   content: [
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',
@@ -16,27 +15,25 @@ export default {
           blue: '#3483FA',
           'blue-hover': '#2968C8',
           'blue-light': '#EBF3FF',
-        },
-        semantic: {
-          emerald: '#10B981',
-          amber: '#F59E0B',
-          red: '#EF4444',
+          success: '#00A650',
+          'success-light': '#EAF8E6',
+          'gray-bg': '#EEEEEE',
+          border: '#E0E0E0',
+          muted: '#999999',
         },
         surface: {
-          light: '#F8FAFC',
+          light: '#EEEEEE',
           card: '#FFFFFF',
-          dark: '#0F172A',
-          'dark-card': '#1E293B',
         },
       },
       fontFamily: {
         sans: [
-          'Plus Jakarta Sans',
-          'Inter',
+          'Proxima Nova',
           '-apple-system',
-          'BlinkMacSystemFont',
-          'Segoe UI',
+          'Helvetica Neue',
+          'Helvetica',
           'Roboto',
+          'Arial',
           'sans-serif',
         ],
         mono: [
@@ -50,8 +47,8 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
-        'card-hover': '0 4px 12px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)',
+        card: '0 1px 2px 0 rgba(0, 0, 0, 0.10)',
+        'card-hover': '0 2px 6px 0 rgba(0, 0, 0, 0.12)',
       },
     },
   },

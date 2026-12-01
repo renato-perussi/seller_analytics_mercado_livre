@@ -1,10 +1,8 @@
 import type {
   DashboardFilterState,
   DashboardResponse,
-  DatasetMutationResponse,
   FiltersResponse,
   HealthResponse,
-  OrderRecord,
   OrdersResponse,
   SortDirection,
 } from '../types/dashboard';
@@ -114,48 +112,4 @@ export async function fetchOrders({
   });
   const response = await fetch(`${API_BASE_URL}/api/orders?${query.toString()}`);
   return handleJsonResponse<OrdersResponse>(response);
-}
-
-export async function fetchAllOrdersForExport(
-  filters: Partial<DashboardFilterState>,
-  sortBy = 'sale_date',
-  sortDir: SortDirection = 'desc',
-): Promise<OrderRecord[]> {
-  const firstPage = await fetchOrders({
-    filters,
-    page: 1,
-    pageSize: 200,
-    sortBy,
-    sortDir,
-  });
-  const allItems: OrderRecord[] = [...firstPage.items];
-  for (let page = 2; page <= firstPage.total_pages; page += 1) {
-    const nextPage = await fetchOrders({
-      filters,
-      page,
-      pageSize: 200,
-      sortBy,
-      sortDir,
-    });
-    allItems.push(...nextPage.items);
-  }
-  return allItems;
-}
-
-export async function uploadDatasetCsv(file: File): Promise<DatasetMutationResponse> {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const response = await fetch(`${API_BASE_URL}/api/upload`, {
-    method: 'POST',
-    body: formData,
-  });
-  return handleJsonResponse<DatasetMutationResponse>(response);
-}
-
-export async function resetDataset(): Promise<DatasetMutationResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/reset-dataset`, {
-    method: 'POST',
-  });
-  return handleJsonResponse<DatasetMutationResponse>(response);
 }

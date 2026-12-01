@@ -18,12 +18,12 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   const toneClasses: Record<typeof meta.tone, string> = {
     emerald:
-      'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
+      'bg-[#EAF8E6] text-ml-success border-ml-success/30',
     amber:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
-    red: 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/70',
+      'bg-[#FFF3CD] text-[#A6600A] border-[#E6A817]/40',
+    red: 'bg-[#FCE4E8] text-[#F23D4F] border-[#F23D4F]/30',
     slate:
-      'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      'bg-[#F5F5F5] text-[#333] border-[#E0E0E0]',
   };
 
   const sizeClasses =
