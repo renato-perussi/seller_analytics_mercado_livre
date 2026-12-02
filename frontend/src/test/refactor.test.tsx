@@ -158,15 +158,13 @@ describe('DateBrInput', () => {
     expect(screen.getByPlaceholderText('DD/MM/AAAA')).toHaveValue('13/09/2023');
   });
 
-  it('opens the native calendar on icon click and emits the picked ISO date', () => {
-    const showPicker = vi.fn();
-    HTMLInputElement.prototype.showPicker = showPicker;
+  it('opens the calendar popover in pt-BR on icon click and emits the picked ISO date', () => {
     const onChange = vi.fn();
-    const { container } = render(
+    render(
       <DateBrInput
         id="d3"
         value="2023-01-24"
-        min="2023-01-24"
+        min="2023-01-10"
         max="2023-09-13"
         onChange={onChange}
         className="x"
@@ -174,15 +172,24 @@ describe('DateBrInput', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Escolher data no calendário' }));
-    expect(showPicker).toHaveBeenCalled();
+    const dialog = screen.getByRole('dialog', { name: 'Calendário' });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText('Janeiro 2023')).toBeInTheDocument();
 
-    const native = container.querySelector('input[type="date"]') as HTMLInputElement;
-    fireEvent.change(native, { target: { value: '2023-06-15' } });
-    expect(onChange).toHaveBeenCalledWith('2023-06-15');
+    // Days before min (10/01/2023) should be disabled
+    expect(screen.getByRole('button', { name: '09/01/2023' })).toBeDisabled();
 
-    fireEvent.change(native, { target: { value: '2020-01-01' } });
-    expect(onChange).toHaveBeenCalledWith('2023-01-24');
-    vi.unstubAllGlobals();
+    // Pick 15/01/2023
+    fireEvent.click(screen.getByRole('button', { name: '15/01/2023' }));
+    expect(onChange).toHaveBeenCalledWith('2023-01-15');
+    expect(screen.queryByRole('dialog', { name: 'Calendário' })).not.toBeInTheDocument();
+
+    // Reopen and navigate months
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher data no calendário' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    expect(screen.getByText('Fevereiro 2023')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '10/02/2023' }));
+    expect(onChange).toHaveBeenCalledWith('2023-02-10');
   });
 
   describe('BR date helpers', () => {
