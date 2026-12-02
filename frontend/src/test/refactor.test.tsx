@@ -158,6 +158,33 @@ describe('DateBrInput', () => {
     expect(screen.getByPlaceholderText('DD/MM/AAAA')).toHaveValue('13/09/2023');
   });
 
+  it('opens the native calendar on icon click and emits the picked ISO date', () => {
+    const showPicker = vi.fn();
+    HTMLInputElement.prototype.showPicker = showPicker;
+    const onChange = vi.fn();
+    const { container } = render(
+      <DateBrInput
+        id="d3"
+        value="2023-01-24"
+        min="2023-01-24"
+        max="2023-09-13"
+        onChange={onChange}
+        className="x"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher data no calendário' }));
+    expect(showPicker).toHaveBeenCalled();
+
+    const native = container.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(native, { target: { value: '2023-06-15' } });
+    expect(onChange).toHaveBeenCalledWith('2023-06-15');
+
+    fireEvent.change(native, { target: { value: '2020-01-01' } });
+    expect(onChange).toHaveBeenCalledWith('2023-01-24');
+    vi.unstubAllGlobals();
+  });
+
   describe('BR date helpers', () => {
     it('parses DD/MM/YYYY to ISO and rejects invalid dates', () => {
     expect(parseBrDateToIso('24/01/2023')).toBe('2023-01-24');
