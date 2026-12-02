@@ -102,6 +102,38 @@ export function formatDaysBR(
 }
 
 /**
+ * Parses a Brazilian date ("DD/MM/YYYY", digits with or without slashes)
+ * into ISO ("YYYY-MM-DD"). Returns null for incomplete or invalid dates.
+ */
+export function parseBrDateToIso(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  if (digits.length !== 8) return null;
+  const day = Number(digits.slice(0, 2));
+  const month = Number(digits.slice(2, 4));
+  const year = Number(digits.slice(4, 8));
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  const dt = new Date(year, month - 1, day);
+  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+    return null;
+  }
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Applies the DD/MM/YYYY mask to a digit string (e.g. "24012023" → "24/01/2023").
+ */
+export function maskBrDate(value: string | null | undefined): string {
+  if (!value) return '';
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+/**
  * Formats an ISO date ("YYYY-MM-DD" or "YYYY-MM-DD HH:MM:SS") into Brazilian "DD/MM/YYYY".
  */
 export function formatDateBR(dateStr: string | null | undefined): string {

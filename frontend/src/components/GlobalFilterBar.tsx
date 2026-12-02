@@ -16,6 +16,7 @@ import type {
   FiltersResponse,
 } from '../types/dashboard';
 import { formatDateBR, getStatusDisplayMeta } from '../utils/formatters';
+import { DateBrInput } from './DateBrInput';
 
 interface GlobalFilterBarProps {
   filters: DashboardFilterState;
@@ -165,13 +166,12 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
             <Calendar className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Data inicial
           </label>
-          <input
+          <DateBrInput
             id="filter-start-date"
-            type="date"
+            value={filters.start_date}
             min={minDate}
             max={filters.end_date || maxDate}
-            value={filters.start_date}
-            onChange={(e) => onUpdateFilter('start_date', e.target.value)}
+            onChange={(iso) => onUpdateFilter('start_date', iso)}
             className={inputBaseClass}
           />
         </div>
@@ -185,13 +185,12 @@ export const GlobalFilterBar: React.FC<GlobalFilterBarProps> = ({
             <Calendar className="h-3 w-3 text-ml-blue" aria-hidden="true" />
             Data final
           </label>
-          <input
+          <DateBrInput
             id="filter-end-date"
-            type="date"
+            value={filters.end_date}
             min={filters.start_date || minDate}
             max={maxDate}
-            value={filters.end_date}
-            onChange={(e) => onUpdateFilter('end_date', e.target.value)}
+            onChange={(iso) => onUpdateFilter('end_date', iso)}
             className={inputBaseClass}
           />
         </div>

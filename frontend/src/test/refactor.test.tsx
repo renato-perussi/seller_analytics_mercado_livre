@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { buildFilterSearchParams } from '../api/client';
+import { DateBrInput } from '../components/DateBrInput';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { CHART_AXIS_COLOR, CHART_GRID_COLOR } from '../utils/chart-theme';
 import { calcNetShipping } from '../utils/finance';
@@ -10,6 +11,8 @@ import {
   formatIntegerBR,
   formatPercentBR,
   getStatusDisplayMeta,
+  maskBrDate,
+  parseBrDateToIso,
 } from '../utils/formatters';
 
 describe('Chart theme tokens', () => {
@@ -100,4 +103,81 @@ describe('Formatter edge cases', () => {
     expect(getStatusDisplayMeta('Em Trânsito').tone).toBe('slate');
     expect(getStatusDisplayMeta('').tone).toBe('slate');
   });
+});
+
+describe('DateBrInput', () => {
+  it('shows ISO value as DD/MM/AAAA and emits ISO on complete input', () => {
+    const onChange = vi.fn();
+    render(
+      <DateBrInput
+        id="d1"
+        value="2023-01-24"
+        onChange={onChange}
+        className="x"
+      />,
+    );
+    const input = screen.getByPlaceholderText('DD/MM/AAAA');
+    expect(input).toHaveValue('24/01/2023');
+
+    fireEvent.change(input, { target: { value: '13/09/2023' } });
+    expect(onChange).toHaveBeenCalledWith('2023-09-13');
+  });
+
+  it('reverts invalid input on blur and clamps to min/max', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <DateBrInput
+        id="d2"
+        value="2023-01-24"
+        min="2023-01-24"
+        max="2023-09-13"
+        onChange={onChange}
+        className="x"
+      />,
+    );
+    const input = screen.getByPlaceholderText('DD/MM/AAAA');
+
+    fireEvent.change(input, { target: { value: '31/02/2023' } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.blur(input);
+    expect(input).toHaveValue('24/01/2023');
+
+    fireEvent.change(input, { target: { value: '01/01/2020' } });
+    expect(onChange).toHaveBeenCalledWith('2023-01-24');
+
+    rerender(
+      <DateBrInput
+        id="d2"
+        value="2023-09-13"
+        min="2023-01-24"
+        max="2023-09-13"
+        onChange={onChange}
+        className="x"
+      />,
+    );
+    expect(screen.getByPlaceholderText('DD/MM/AAAA')).toHaveValue('13/09/2023');
+  });
+
+  describe('BR date helpers', () => {
+    it('parses DD/MM/YYYY to ISO and rejects invalid dates', () => {
+    expect(parseBrDateToIso('24/01/2023')).toBe('2023-01-24');
+    expect(parseBrDateToIso('24012023')).toBe('2023-01-24');
+    expect(parseBrDateToIso('13/09/2023')).toBe('2023-09-13');
+    expect(parseBrDateToIso('31/02/2023')).toBeNull();
+    expect(parseBrDateToIso('99/99/9999')).toBeNull();
+    expect(parseBrDateToIso('24/01/23')).toBeNull();
+    expect(parseBrDateToIso('')).toBeNull();
+    expect(parseBrDateToIso(null)).toBeNull();
+  });
+
+  it('applies the DD/MM/YYYY mask progressively', () => {
+    expect(maskBrDate('2')).toBe('2');
+    expect(maskBrDate('24')).toBe('24');
+    expect(maskBrDate('2401')).toBe('24/01');
+    expect(maskBrDate('24012023')).toBe('24/01/2023');
+    expect(maskBrDate('2401202399')).toBe('24/01/2023');
+    expect(maskBrDate('')).toBe('');
+  });
+});
+
 });
